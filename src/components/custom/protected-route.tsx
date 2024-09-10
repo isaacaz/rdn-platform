@@ -1,5 +1,6 @@
 import { useAuthStore } from "@/store/use-auth-store";
 import { Outlet, Navigate, useLocation } from "react-router-dom";
+import queryString from "query-string";
 
 type ProtectedRouteProps = {
   redirectTo?: string;
@@ -13,9 +14,20 @@ const ProtectedRoute: React.FC<
   const isAllowed = user;
   const isAuthRoute = location.pathname.includes("/auth");
 
+  const currentQueryParams = queryString.parse(location.search);
+  console.log("🚀 ~ currentQueryParams:", currentQueryParams);
+
+  const queryParams = queryString.stringify({
+    ...currentQueryParams,
+    callbackUrl: location.pathname,
+  });
+
   if (!isAllowed && !isAuthRoute) {
     return (
-      <Navigate to={`${redirectTo}?callbackUrl=${location.pathname}`} replace />
+      <Navigate
+        to={`${redirectTo}?${queryParams}`} /* CONCATEINAR MAS QUERY STRINGS SI HAY EN LA URL */
+        replace
+      />
     );
   }
 
