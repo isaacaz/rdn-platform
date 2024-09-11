@@ -14,6 +14,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Icons } from "@/components/icons";
 import { useAuth } from "../hooks/use-auth";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 const formSchema = z.object({
   email: z.string().email().min(1).max(255),
@@ -22,6 +23,8 @@ const formSchema = z.object({
 
 export function LoginAuthForm() {
   const { signInGoogleMutation } = useAuth();
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -30,6 +33,14 @@ export function LoginAuthForm() {
       password: "",
     },
   });
+
+  const microsoftSignIn = async () => {
+    const response = await signInGoogleMutation.mutateAsync();
+    // get callbackUrl from query params
+    const callbackUrl = searchParams.get("callbackUrl");
+
+    window.location = import.meta.env.PUBLIC_BASE_URL + callbackUrl ?? "/";
+  };
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     console.log(values);
@@ -101,9 +112,7 @@ export function LoginAuthForm() {
         variant="outline"
         type="button"
         disabled={form.formState.isLoading}
-        onClick={() => {
-          signInGoogleMutation.mutate();
-        }}
+        onClick={microsoftSignIn}
       >
         {form.formState.isLoading ? (
           <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />

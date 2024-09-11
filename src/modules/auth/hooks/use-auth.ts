@@ -10,6 +10,7 @@ import type {
 import { getError } from "@/lib/get-error";
 import { confirm } from "@/modules/shared/components/confirm";
 import { User } from "firebase/auth";
+import { useNavigate } from "react-router-dom";
 
 export const useAuth = () => {
   const authStore = useAuthStore();

@@ -1,11 +1,68 @@
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { LoginAuthForm } from "../../components/login-auth-form";
+import {
+  Credenza,
+  CredenzaBody,
+  CredenzaClose,
+  CredenzaContent,
+  CredenzaDescription,
+  CredenzaFooter,
+  CredenzaHeader,
+  CredenzaTitle,
+  CredenzaTrigger,
+} from "@/components/ui/credenza";
+import { useEffect, useState } from "react";
 
 export default function LoginPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [isOpenDialog, setisOpenDialog] = useState(false);
+
+  const callbackUrl = searchParams.get("callbackUrl");
+
+  const isSelectingPlan = callbackUrl?.includes("select-plan");
+
+  useEffect(() => {
+    if (isSelectingPlan) {
+      setisOpenDialog(true);
+    }
+  }, []);
+
   return (
     <>
+      <Credenza open={isOpenDialog}>
+        <CredenzaContent>
+          <CredenzaHeader>
+            <CredenzaTitle>Registro</CredenzaTitle>
+            <CredenzaDescription>
+              Para proceder con tu registro, es necesario iniciar sesión.
+            </CredenzaDescription>
+          </CredenzaHeader>
+          <CredenzaBody>
+            <img
+              src="/expo/plataforma/img/logo-negro.png"
+              alt="Logo"
+              className="my-6"
+            />
+            Por favor, inicie sesión en su cuenta para continuar con el proceso
+            de registro.
+          </CredenzaBody>
+          <CredenzaFooter>
+            <CredenzaClose asChild>
+              <button
+                type="button"
+                onClick={() => {
+                  setisOpenDialog(false);
+                }}
+              >
+                Cerrar
+              </button>
+            </CredenzaClose>
+          </CredenzaFooter>
+        </CredenzaContent>
+      </Credenza>
+
       <div className="container relative  h-svh flex-col items-center justify-center grid lg:max-w-none lg:grid-cols-2 lg:px-0">
         <Link
           to="/"
@@ -24,19 +81,11 @@ export default function LoginPage() {
           />
           <div className="absolute inset-0 bg-red-900 bg-opacity-80" />
           <div className="relative z-20 flex items-center text-lg font-medium">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="mr-2 h-6 w-6"
-            >
-              <path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3" />
-            </svg>
-            Rueda de Negocios
+            <img
+              src="/expo/plataforma/img/logo-white.png"
+              alt="Logo"
+              className="w-40"
+            />
           </div>
           <div className="relative z-20 mt-auto">
             <blockquote className="space-y-2">
