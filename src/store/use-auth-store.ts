@@ -1,19 +1,13 @@
 import { type StateCreator, create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { mountStoreDevtool } from "simple-zustand-devtools";
+import { UserAuth } from "@/modules/auth/data/schema";
 
 export type StatusType =
   | "pending"
   | "no-authenticated"
   | "authenticated"
   | "in progress";
-
-type UserAuth = {
-  id: number;
-  name: string;
-  permissions: string[];
-  role: string;
-} | null;
 
 type State = {
   status: StatusType;
@@ -31,7 +25,7 @@ type Actions = {
 
 const initialStore: State = {
   status: localStorage.getItem("session") ? "pending" : "no-authenticated",
-  user: null,
+  user: {} as UserAuth,
 };
 
 const storeData: StateCreator<State & Actions> = (set) => ({
@@ -43,6 +37,7 @@ const storeData: StateCreator<State & Actions> = (set) => ({
       localStorage.setItem("session", "active");
       return {
         status: "authenticated",
+        user: data,
         /*     user: data.data,
         token: data.token, */
       };
