@@ -7,63 +7,84 @@ import { ReactRouter6Adapter } from "use-query-params/adapters/react-router-6";
 import querystring from "query-string";
 
 import planesRoutes from "@/modules/planes/routes/routes";
+import PlanesPage from "@/modules/planes/pages";
+import HomePageBusiness from "@/modules/home/pages";
+import { isAuth } from "@/modules/auth/lib/is-auth";
+import HomeLayout from "@/modules/home/pages/layout";
+import RegisterBusinessPage from "@/modules/register-business/pages";
+import RegisterBusinessEditPage from "@/modules/register-business/pages/[id]";
 
-const routes: RouteObject[] = [
-  {
-    path: "/",
-    element: (
-      <QueryParamProvider
-        adapter={ReactRouter6Adapter}
-        options={{
-          searchStringToObject: querystring.parse,
-          objectToSearchString: querystring.stringify,
-        }}
-      >
-        <Outlet />
-      </QueryParamProvider>
-    ),
-    children: [
-      {
-        element: <Root />,
-        children: [
-          { index: true, element: <Landing /> },
-          {
-            element: <ProtectedRoute redirectTo="/auth/login" />,
-            children: [
-              {
-                path: "admin/",
-                element: <Admin />,
-              },
-              {
-                path: "analytics/",
-                element: <Analytics />,
-              },
-            ],
-          },
-          ...planesRoutes,
-        ],
-      },
-      {
-        path: "/auth",
-        element: <ProtectedRoute redirectTo="/" />,
-        children: [
-          {
-            path: "login",
-            element: <LoginPage />,
-          },
-          {
-            path: "register",
-            element: <h1>Register</h1>,
-          },
-        ],
-      },
-      {
-        //404
-        path: "*",
-        element: <h1>404 Not Found</h1>,
-      },
-    ],
-  },
-];
-
-export default routes;
+export const buildRoutes = (isAuth: boolean): RouteObject[] => {
+  return [
+    {
+      path: "/",
+      element: (
+        <QueryParamProvider
+          adapter={ReactRouter6Adapter}
+          options={{
+            searchStringToObject: querystring.parse,
+            objectToSearchString: querystring.stringify,
+          }}
+        >
+          <Outlet />
+        </QueryParamProvider>
+      ),
+      children: [
+        {
+          /*   element: <Root />, */
+          children: [
+            {
+              path: "",
+              element: isAuth ? <HomeLayout /> : <PlanesPage />,
+              children: [
+                isAuth
+                  ? {
+                      path: "",
+                      element: <HomePageBusiness />,
+                    }
+                  : {},
+                {
+                  path: "registro-empresa",
+                  element: <RegisterBusinessPage />,
+                },
+                {
+                  path: "registro-empresa/edit/:id",
+                  element: <RegisterBusinessEditPage />,
+                },
+              ],
+            },
+            {
+              element: <ProtectedRoute redirectTo="/auth/login" />,
+              children: [
+                {
+                  path: "home/",
+                  element: <HomePageBusiness />,
+                },
+              ],
+            },
+            ...planesRoutes,
+          ],
+        },
+        {
+          path: "/auth",
+          element: <ProtectedRoute redirectTo="/" />,
+          children: [
+            {
+              path: "login",
+              element: <LoginPage />,
+            },
+            {
+              path: "register",
+              element: <h1>Register</h1>,
+            },
+          ],
+        },
+        {
+          //404
+          path: "*",
+          element: <h1>404 Not Found</h1>,
+        },
+      ],
+    },
+  ];
+};
