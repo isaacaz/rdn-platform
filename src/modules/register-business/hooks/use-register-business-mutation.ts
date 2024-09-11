@@ -16,9 +16,9 @@ export const useRegisterBusinessCreate = () => {
       console.log("🚀 ~ useRegisterBusinessCreate ~ data:", data);
 
       return toast.promise(registerBusinessService.create(data), {
-        loading: "Creando departamento...",
+        loading: "Creando registro...",
         error: (e) => getError(e).msg,
-        success: "Departamento creada exitosamente",
+        success: "Registro creada exitosamente",
       });
     },
     onSuccess: () => {
@@ -41,9 +41,9 @@ export const useRegisterBusinessUpdate = () => {
   const registerBusinessUpdateMutation = useMutation({
     mutationFn: (data: UpdateDocument<RegisterBusiness>) =>
       toast.promise(registerBusinessService.update(data), {
-        loading: "Actualizando departamento...",
+        loading: "Actualizando registro...",
         error: (e) => getError(e).msg,
-        success: "Departamento actualizado exitosamente",
+        success: "Registro actualizado exitosamente",
       }),
     onSuccess: () => {
       client.invalidateQueries({
@@ -65,9 +65,9 @@ export const useRegisterBusinessDelete = () => {
   const registerBusinessDeleteMutation = useMutation({
     mutationFn: (id: string) =>
       toast.promise(registerBusinessService.remove(id), {
-        loading: "Eliminando departamento..",
+        loading: "Eliminando registro..",
         error: (e) => getError(e).msg,
-        success: "Departamento  eliminado exitosamente",
+        success: "Registro  eliminado exitosamente",
       }),
     onSuccess: () => {
       client.invalidateQueries({

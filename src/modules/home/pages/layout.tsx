@@ -14,9 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 const HomeLayout = () => {
-  const { onLogout } = useAuth();
-
-  const isSubmitRegister = false;
+  const { onLogout, user } = useAuth();
 
   return (
     <div>
@@ -24,12 +22,8 @@ const HomeLayout = () => {
       <Button onClick={onLogout}>LOGOUT</Button> */}
       <header className="sticky top-0 flex h-[var(--header-height)] items-center gap-4 border-b bg-background px-4 md:px-6">
         <nav className="hidden flex-col gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6">
-          <Link
-            to="#"
-            className="flex items-center gap-2 text-lg font-semibold md:text-base"
-          >
-            <Package2 className="h-6 w-6" />
-            <span className="sr-only">Acme Inc</span>
+          <Link to="/" className="w-32">
+            <img src="/expo/plataforma/img/logo-negro.png" alt="Logo" />
           </Link>
           <Link
             to="/"
@@ -68,7 +62,7 @@ const HomeLayout = () => {
           </SheetContent>
         </Sheet>
         <div className="flex w-full items-center gap-4 md:ml-auto md:gap-2 lg:gap-4">
-          <form className="ml-auto flex-1 sm:flex-initial"></form>
+          <form className="ml-auto flex-1 sm:flex-initial">{user.email}</form>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="secondary" size="icon" className="rounded-full">
@@ -77,12 +71,15 @@ const HomeLayout = () => {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>My Account</DropdownMenuLabel>
+              <DropdownMenuLabel>Mi cuenta</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Settings</DropdownMenuItem>
-              <DropdownMenuItem>Support</DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem>Logout</DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  onLogout();
+                }}
+              >
+                Cerrar Sesión
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

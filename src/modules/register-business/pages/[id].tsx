@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/card";
 import { useParams } from "react-router-dom";
 import { useRegisterBusiness } from "../hooks/use-register-business";
+import Loader from "@/components/custom/loader";
 
 const RegisterBusinessEditPage = () => {
   const params = useParams<{ id: string }>();
@@ -17,8 +18,8 @@ const RegisterBusinessEditPage = () => {
 
   const data = registeredBussinesQuery.data;
 
-  if (registeredBussinesQuery.isLoading) return <h1>__LOADING__</h1>;
-  if (registeredBussinesQuery.isPending) return <h1>__LOADING__</h1>;
+  if (registeredBussinesQuery.isLoading) return <Loader />;
+  if (registeredBussinesQuery.isPending) return <Loader />;
   if (registeredBussinesQuery.isError) return <h1>__ERROR_</h1>;
   if (!data) return <h1>__ERROR_</h1>;
 
