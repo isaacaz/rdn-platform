@@ -12,8 +12,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
 
-const HomeLayout = () => {
+type Props = {
+  center?: boolean;
+};
+
+const HomeLayout: React.FC<Props> = ({ center = true }) => {
   const { onLogout, user } = useAuth();
 
   return (
@@ -23,13 +28,23 @@ const HomeLayout = () => {
       <header className="sticky top-0 flex h-[var(--header-height)] items-center gap-4 border-b bg-background px-4 md:px-6">
         <nav className="hidden flex-col gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6">
           <Link to="/" className="w-32">
-            <img src="/expo/plataforma/img/logo-negro.png" alt="Logo" />
+            <img
+              src={`${import.meta.env.PUBLIC_BASE_URL}/img/logo-negro.png`}
+              alt="Logo"
+            />
           </Link>
           <Link
             to="/"
             className="text-muted-foreground transition-colors hover:text-foreground"
           >
             Inicio
+          </Link>
+
+          <Link
+            to="/registros"
+            className="text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Registros
           </Link>
         </nav>
         <Sheet>
@@ -85,7 +100,12 @@ const HomeLayout = () => {
         </div>
       </header>
 
-      <main className=" bg-muted/40 min-h-[calc(100svh-var(--header-height))] grid place-items-center">
+      <main
+        className={cn([
+          " bg-muted/40 min-h-[calc(100svh-var(--header-height))] ",
+          center && "grid place-items-center",
+        ])}
+      >
         <Outlet />
       </main>
     </div>
