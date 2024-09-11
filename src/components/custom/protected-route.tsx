@@ -11,7 +11,7 @@ const ProtectedRoute: React.FC<
 > = ({ redirectTo = "/", children }) => {
   const location = useLocation();
   const { user } = useAuthStore();
-  const isAllowed = user;
+  const isAllowed = Object.keys(user).length > 0;
   const isAuthRoute = location.pathname.includes("/auth");
 
   const currentQueryParams = queryString.parse(location.search);
