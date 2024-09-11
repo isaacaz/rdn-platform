@@ -24,7 +24,17 @@
         "noSvgWithoutTitle": "off"
       },
       "style": {
-        "useSelfClosingElements": "off"
+        "useSelfClosingElements": "off",
+        "useImportType": "warn"
+      },
+      "suspicious": {
+        "noExplicitAny": "warn"
+      },
+      "correctness": {
+        "useExhaustiveDependencies": "warn"
+      },
+      "complexity": {
+        "noForEach": "off"
       }
     }
   }
