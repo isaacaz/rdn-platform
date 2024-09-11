@@ -13,11 +13,12 @@ import { isAuth } from "@/modules/auth/lib/is-auth";
 import HomeLayout from "@/modules/home/pages/layout";
 import RegisterBusinessPage from "@/modules/register-business/pages";
 import RegisterBusinessEditPage from "@/modules/register-business/pages/[id]";
+import SelectPlan from "@/modules/home/pages/select-plan";
 
 export const buildRoutes = (isAuth: boolean): RouteObject[] => {
   return [
     {
-      path: "/",
+      path: "",
       element: (
         <QueryParamProvider
           adapter={ReactRouter6Adapter}
@@ -57,8 +58,8 @@ export const buildRoutes = (isAuth: boolean): RouteObject[] => {
               element: <ProtectedRoute redirectTo="/auth/login" />,
               children: [
                 {
-                  path: "home/",
-                  element: <HomePageBusiness />,
+                  path: "select-plan/:plan",
+                  element: <SelectPlan />,
                 },
               ],
             },
@@ -66,7 +67,7 @@ export const buildRoutes = (isAuth: boolean): RouteObject[] => {
           ],
         },
         {
-          path: "/auth",
+          path: "auth",
           element: <ProtectedRoute redirectTo="/" />,
           children: [
             {

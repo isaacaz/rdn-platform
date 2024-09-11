@@ -6,6 +6,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import { useAuthStore } from "./store/use-auth-store";
 import { FirebaseAuth } from "./firebase/config";
 import { useAuth } from "./modules/auth/hooks/use-auth";
+import Loader from "./components/custom/loader";
 
 const App = () => {
   const { status, onLogout, onRefresh } = useAuth();
@@ -26,12 +27,13 @@ const App = () => {
     };
   }, [status]);
 
-  console.log("🚀 ~ App ~ status:", status);
-  if (status === "pending") return <h1>__LOADING__</h1>;
+  if (status === "pending") return <Loader fullScreen />;
 
   const routes = buildRoutes(status === "authenticated");
 
-  const router = createBrowserRouter(routes);
+  const router = createBrowserRouter(routes, {
+    basename: import.meta.env.PUBLIC_BASE_URL,
+  });
 
   return (
     <>
