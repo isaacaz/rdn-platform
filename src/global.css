@@ -24,6 +24,8 @@
         --destructive-foreground: 0 0% 98%;
         --ring: 0 72.2% 50.6%;
         --radius: 0.5rem;
+
+        --header-height: 4rem;
     }
 
     .dark {
