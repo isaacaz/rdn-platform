@@ -14,8 +14,12 @@ import HomeLayout from "@/modules/home/pages/layout";
 import RegisterBusinessPage from "@/modules/register-business/pages";
 import RegisterBusinessEditPage from "@/modules/register-business/pages/[id]";
 import SelectPlan from "@/modules/home/pages/select-plan";
+import AdminRegisterBusinessPage from "@/modules/admin/registers/pages";
 
-export const buildRoutes = (isAuth: boolean): RouteObject[] => {
+export const buildRoutes = (
+  isAuth: boolean,
+  isAdmin: boolean
+): RouteObject[] => {
   return [
     {
       path: "",
@@ -34,26 +38,41 @@ export const buildRoutes = (isAuth: boolean): RouteObject[] => {
         {
           /*   element: <Root />, */
           children: [
-            {
-              path: "",
-              element: isAuth ? <HomeLayout /> : <PlanesPage />,
-              children: [
-                isAuth
-                  ? {
+            !isAdmin
+              ? {
+                  path: "",
+                  element: isAuth ? <HomeLayout /> : <PlanesPage />,
+                  children: [
+                    isAuth
+                      ? {
+                          path: "",
+                          element: <HomePageBusiness />,
+                        }
+                      : {},
+                    {
+                      path: "registro-empresa",
+                      element: <RegisterBusinessPage />,
+                    },
+                    {
+                      path: "registro-empresa/edit/:id",
+                      element: <RegisterBusinessEditPage />,
+                    },
+                  ],
+                }
+              : {
+                  path: "",
+                  element: <HomeLayout center={false} />,
+                  children: [
+                    {
                       path: "",
-                      element: <HomePageBusiness />,
-                    }
-                  : {},
-                {
-                  path: "registro-empresa",
-                  element: <RegisterBusinessPage />,
+                      element: <h1>HOLA</h1>,
+                    },
+                    {
+                      path: "registros",
+                      element: <AdminRegisterBusinessPage />,
+                    },
+                  ],
                 },
-                {
-                  path: "registro-empresa/edit/:id",
-                  element: <RegisterBusinessEditPage />,
-                },
-              ],
-            },
             {
               element: <ProtectedRoute redirectTo="/auth/login" />,
               children: [
