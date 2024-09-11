@@ -1,3 +1,5 @@
+import type { Plan } from "./model";
+
 interface PlanFeature {
   type: string;
   features: {
@@ -121,9 +123,10 @@ export const planFeatures: PlanFeature[] = [
   },
 ];
 
-export const plans = [
+export const plans: Plan[] = [
   {
-    title: "EXPO SUR 2024",
+    slug: "empresas",
+    title: "Empresas",
     price: 100,
     description: "Participa en la Rueda de Negocios",
     features: [
@@ -131,9 +134,11 @@ export const plans = [
       "Networking básico",
       "Material promocional",
     ],
+    populate: false,
   },
   {
-    title: "BUSINESS",
+    slug: "publico-general",
+    title: "Publico General",
     price: 200,
     description: "Plan ideal para negocios emergentes",
     features: [
@@ -141,9 +146,11 @@ export const plans = [
       "Networking avanzado",
       "Asesoría personalizada",
     ],
+    populate: true,
   },
   {
-    title: "STAND",
+    slug: "empresa-stand",
+    title: "Empresa con Stand",
     price: 400,
     description: "Perfecto para empresas en expansión",
     features: [
@@ -151,5 +158,6 @@ export const plans = [
       "Acceso VIP a eventos",
       "Promoción en material oficial",
     ],
+    populate: false,
   },
 ];
