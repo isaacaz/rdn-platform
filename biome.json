@@ -28,7 +28,8 @@
         "useImportType": "warn"
       },
       "suspicious": {
-        "noExplicitAny": "warn"
+        "noExplicitAny": "warn",
+        "noArrayIndexKey": "off"
       },
       "correctness": {
         "useExhaustiveDependencies": "warn"

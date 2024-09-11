@@ -5,7 +5,7 @@ import path from "node:path";
 export default defineConfig({
   plugins: [pluginReact()],
   output: {
-    assetPrefix: "/expo/plataforma/",
+    assetPrefix: process.env.PUBLIC_BASE_URL,
   },
   source: {
     alias: {
