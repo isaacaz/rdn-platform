@@ -1,0 +1,44 @@
+import React from "react";
+import { FormRegisterBussiness } from "../components/form-register-business";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { useParams } from "react-router-dom";
+import { useRegisterBusiness } from "../hooks/use-register-business";
+
+const RegisterBusinessEditPage = () => {
+  const params = useParams<{ id: string }>();
+
+  const registeredBussinesQuery = useRegisterBusiness(params.id || "");
+
+  const data = registeredBussinesQuery.data;
+
+  if (registeredBussinesQuery.isLoading) return <h1>__LOADING__</h1>;
+  if (registeredBussinesQuery.isPending) return <h1>__LOADING__</h1>;
+  if (registeredBussinesQuery.isError) return <h1>__ERROR_</h1>;
+  if (!data) return <h1>__ERROR_</h1>;
+
+  return (
+    <div className="w-full max-w-3xl h-[80vh] overflow-y-scroll">
+      <Card>
+        <CardHeader>
+          <CardTitle>Completa el Formulario</CardTitle>
+          <CardDescription>
+            Por favor, proporciona toda la información necesaria para procesar
+            tu solicitud.
+          </CardDescription>
+        </CardHeader>
+
+        <CardContent>
+          <FormRegisterBussiness initialData={data} />
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default RegisterBusinessEditPage;
