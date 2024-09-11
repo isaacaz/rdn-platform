@@ -15,19 +15,15 @@ import { Input } from "@/components/ui/input";
 import { Icons } from "@/components/icons";
 import { useAuth } from "../hooks/use-auth";
 import { useNavigate, useSearchParams } from "react-router-dom";
-
-const formSchema = z.object({
-  email: z.string().email().min(1).max(255),
-  password: z.string().min(1).max(255),
-});
+import { LoginForm, loginFormSchema } from "../data/schema";
 
 export function LoginAuthForm() {
-  const { signInGoogleMutation } = useAuth();
+  const { signInGoogleMutation, signInMutation } = useAuth();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+  const form = useForm<LoginForm>({
+    resolver: zodResolver(loginFormSchema),
     defaultValues: {
       email: "",
       password: "",
@@ -36,22 +32,22 @@ export function LoginAuthForm() {
 
   const microsoftSignIn = async () => {
     const response = await signInGoogleMutation.mutateAsync();
-    // get callbackUrl from query params
     const callbackUrl = searchParams.get("callbackUrl");
-
     window.location = import.meta.env.PUBLIC_BASE_URL + callbackUrl ?? "/";
   };
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
-  }
+  const onSubmit = async (values: LoginForm) => {
+    const response = await signInMutation.mutateAsync(values);
+  };
+
+  const isLoading = signInMutation.isPending || signInGoogleMutation.isPending;
 
   return (
     <Form {...form}>
       <form
         noValidate
         onSubmit={form.handleSubmit(onSubmit)}
-        className="space-y-2"
+        className="space-y-5"
       >
         <FormField
           control={form.control}
@@ -65,6 +61,7 @@ export function LoginAuthForm() {
                   type="email"
                   placeholder="Email"
                   autoComplete="username"
+                  disabled={isLoading}
                 />
               </FormControl>
 
@@ -85,13 +82,15 @@ export function LoginAuthForm() {
                   type="password"
                   placeholder="********"
                   autoComplete="current-password"
+                  disabled={isLoading}
                 />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full">
+
+        <Button type="submit" className="w-full" disabled={isLoading}>
           Ingresar
         </Button>
       </form>
@@ -111,10 +110,10 @@ export function LoginAuthForm() {
       <Button
         variant="outline"
         type="button"
-        disabled={form.formState.isLoading}
+        disabled={isLoading}
         onClick={microsoftSignIn}
       >
-        {form.formState.isLoading ? (
+        {isLoading ? (
           <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />
         ) : (
           <Icons.google className="mr-2 h-4 w-4" />

@@ -31,7 +31,7 @@ export default function LoginPage() {
 
   return (
     <>
-      <Credenza open={isOpenDialog}>
+      <Credenza open={isOpenDialog} onOpenChange={setisOpenDialog}>
         <CredenzaContent>
           <CredenzaHeader>
             <CredenzaTitle>Registro</CredenzaTitle>
@@ -41,7 +41,7 @@ export default function LoginPage() {
           </CredenzaHeader>
           <CredenzaBody>
             <img
-              src="/expo/plataforma/img/logo-negro.png"
+              src={`${import.meta.env.PUBLIC_BASE_URL}/img/logo-negro.png`}
               alt="Logo"
               className="my-6"
             />
@@ -82,7 +82,7 @@ export default function LoginPage() {
           <div className="absolute inset-0 bg-red-900 bg-opacity-80" />
           <div className="relative z-20 flex items-center text-lg font-medium">
             <img
-              src="/expo/plataforma/img/logo-white.png"
+              src={`${import.meta.env.PUBLIC_BASE_URL}/img/logo-white.png`}
               alt="Logo"
               className="w-40"
             />
