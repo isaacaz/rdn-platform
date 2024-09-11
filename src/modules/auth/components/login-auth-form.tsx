@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Icons } from "@/components/icons";
+import { useAuth } from "../hooks/use-auth";
 
 const formSchema = z.object({
   email: z.string().email().min(1).max(255),
@@ -20,6 +21,8 @@ const formSchema = z.object({
 });
 
 export function LoginAuthForm() {
+  const { signInGoogleMutation } = useAuth();
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -46,7 +49,12 @@ export function LoginAuthForm() {
             <FormItem>
               <FormLabel>Email</FormLabel>
               <FormControl>
-                <Input type="email" placeholder="Email" {...field} />
+                <Input
+                  {...field}
+                  type="email"
+                  placeholder="Email"
+                  autoComplete="username"
+                />
               </FormControl>
 
               <FormMessage />
@@ -61,7 +69,12 @@ export function LoginAuthForm() {
             <FormItem>
               <FormLabel>Password</FormLabel>
               <FormControl>
-                <Input type="password" placeholder="********" {...field} />
+                <Input
+                  {...field}
+                  type="password"
+                  placeholder="********"
+                  autoComplete="current-password"
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -88,6 +101,9 @@ export function LoginAuthForm() {
         variant="outline"
         type="button"
         disabled={form.formState.isLoading}
+        onClick={() => {
+          signInGoogleMutation.mutate();
+        }}
       >
         {form.formState.isLoading ? (
           <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />

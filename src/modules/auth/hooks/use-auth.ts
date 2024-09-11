@@ -1,0 +1,191 @@
+import { toast } from "react-hot-toast";
+import authService from "../services/auth-service";
+import { useAuthStore } from "@/store/use-auth-store";
+import { useMutation } from "@tanstack/react-query";
+import type {
+  ForgotPasswordForm,
+  LoginForm,
+  ResetPasswordForm,
+} from "../data/schema";
+import { getError } from "@/lib/get-error";
+import { confirm } from "@/modules/shared/components/confirm";
+import { User } from "firebase/auth";
+
+export const useAuth = () => {
+  const authStore = useAuthStore();
+
+  const { signIn, signOut, setStatus } = authStore;
+
+  const signInMutation = useMutation({
+    mutationFn: async (data: LoginForm) => {
+      const response = await authService.signIn(data);
+
+      signIn(response);
+
+      toast.success("Sesión iniciada con éxito");
+
+      return response;
+    },
+    onSuccess: () => {
+      setStatus("authenticated");
+    },
+    onError: (e: any) => {
+      toast.error(getError(e)?.msg ?? "Error al iniciar sesión");
+
+      setStatus("no-authenticated");
+      throw e;
+    },
+  });
+
+  const signInMicrosoftMutation = useMutation({
+    mutationFn: async () => {
+      const response = await authService.signInWithMicrosoft();
+      //signIn(response.user);
+      toast.success("Sesión iniciada con éxito");
+      return response;
+    },
+
+    onError: (e: any) => {
+      toast.error(getError(e)?.msg ?? "Error al iniciar sesión");
+
+      setStatus("no-authenticated");
+      throw e;
+    },
+  });
+
+  const signInGoogleMutation = useMutation({
+    mutationFn: async () => {
+      const response = await authService.signInWithGoogle();
+      signIn(response);
+      toast.success("Sesión iniciada con éxito");
+      return response;
+    },
+
+    onError: (e: any) => {
+      toast.error(getError(e)?.msg ?? "Error al iniciar sesión");
+
+      setStatus("no-authenticated");
+      throw e;
+    },
+  });
+
+  const onLogin = async (data: any) => {
+    if (data.recordarUsuario) {
+      localStorage.setItem("usuario", data.email);
+    } else {
+      localStorage.removeItem("usuario");
+    }
+
+    const response = await toast.promise(authService.signIn(data), {
+      loading: "Autenticando",
+      success: "Has iniciado sesion correctamente!",
+      error: (e) => {
+        return e.message;
+      },
+    });
+
+    signIn(response);
+  };
+
+  const onRefresh = async (data: User) => {
+    try {
+      if (!data.email) return;
+
+      const { uid, email, displayName } = data;
+      const profile = await authService.getProfileByIdUser(uid);
+
+      signIn({
+        uid,
+        email,
+        name: displayName || "Desconocido",
+        profile,
+      });
+    } catch (e: any) {
+      console.log("🚀 ~ onRefresh ~ e:", e);
+      onLogout();
+    }
+  };
+
+  const onLogout = async () => {
+    signOut();
+    await authService.signOut();
+  };
+
+  const handleLogout = async () => {
+    if (
+      await confirm({
+        title: "Cerrar sesión",
+        description: "¿Estás seguro de que deseas cerrar sesión?",
+      })
+    ) {
+      onLogout();
+    }
+  };
+
+  const forgotPasswordMutation = useMutation({
+    mutationFn: async ({ email }: ForgotPasswordForm) => {
+      const response = await authService.resetPassword(email);
+      toast.success(
+        "Se ha enviado un correo para restablecer tu contraseña correctamente!"
+      );
+      return response;
+    },
+    onError: (e: any) => {
+      toast.error(
+        getError(e)?.msg ??
+          "Error al enviar correo de restablecimiento de contraseña"
+      );
+      throw e;
+    },
+  });
+
+  /*   const signInLinkMutation = useMutation({
+    mutationFn: async ({ email }: ForgotPasswordForm) => {
+      setStatus("in progress");
+
+      const response = await authService.signInWithLink(email);
+      console.log("🚀 ~ mutationFn: ~ response:", response);
+
+      signIn(response.user);
+
+      toast.success("Sesión iniciada con éxito");
+      return response;
+    },
+    onError: (e: any) => {
+      toast.error(
+        getError(e)?.msg ??
+          "Error al enviar correo de restablecimiento de contraseña"
+      );
+      throw e;
+    },
+  }); */
+
+  const resetPasswordMutation = useMutation({
+    mutationFn: async (data: ResetPasswordForm) => {
+      const response = await authService.changePasswordReset(data.password);
+      toast.success(response);
+      return response;
+    },
+    onError: (e: any) => {
+      toast.error(
+        getError(e)?.msg ??
+          "Error al actualizar la contraseña, por favor intenta de nuevo."
+      );
+      throw e;
+    },
+  });
+
+  return {
+    ...authStore,
+    onLogin,
+    onRefresh,
+    onLogout,
+    handleLogout,
+    forgotPasswordMutation,
+    resetPasswordMutation,
+    signInMutation,
+    signInMicrosoftMutation,
+    signInGoogleMutation,
+    /*     signInLinkMutation, */
+  };
+};
