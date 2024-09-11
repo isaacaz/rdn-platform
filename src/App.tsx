@@ -7,9 +7,10 @@ import { useAuthStore } from "./store/use-auth-store";
 import { FirebaseAuth } from "./firebase/config";
 import { useAuth } from "./modules/auth/hooks/use-auth";
 import Loader from "./components/custom/loader";
+import { TooltipProvider } from "./components/ui/tooltip";
 
 const App = () => {
-  const { status, onLogout, onRefresh } = useAuth();
+  const { status, onLogout, onRefresh, user } = useAuth();
 
   useEffect(() => {
     let authState: any = null;
@@ -29,7 +30,10 @@ const App = () => {
 
   if (status === "pending") return <Loader fullScreen />;
 
-  const routes = buildRoutes(status === "authenticated");
+  const routes = buildRoutes(
+    status === "authenticated",
+    user.profile?.rol === "administrador"
+  );
 
   const router = createBrowserRouter(routes, {
     basename: import.meta.env.PUBLIC_BASE_URL,
@@ -37,7 +41,9 @@ const App = () => {
 
   return (
     <>
-      <RouterProvider router={router} />
+      <TooltipProvider>
+        <RouterProvider router={router} />
+      </TooltipProvider>
 
       <Toaster />
     </>
