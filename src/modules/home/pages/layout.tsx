@@ -21,6 +21,8 @@ type Props = {
 const HomeLayout: React.FC<Props> = ({ center = true }) => {
   const { onLogout, user } = useAuth();
 
+  const isAdmin = !!user.profile?.rol;
+
   return (
     <div>
       {/*   HomePageBusiness awd awdaw
@@ -40,12 +42,14 @@ const HomeLayout: React.FC<Props> = ({ center = true }) => {
             Inicio
           </Link>
 
-          <Link
-            to="/registros"
-            className="text-muted-foreground transition-colors hover:text-foreground"
-          >
-            Registros
-          </Link>
+          {isAdmin && (
+            <Link
+              to="/registros"
+              className="text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Inscripciones
+            </Link>
+          )}
         </nav>
         <Sheet>
           <SheetTrigger asChild>
