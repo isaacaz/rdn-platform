@@ -124,6 +124,22 @@ export const columns: ColumnDef<RegisterBusiness>[] = [
     },
   },
   {
+    accessorKey: "date",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Fecha Insc." />
+    ),
+    cell: ({ row }) => (
+      <div className="flex space-x-2 max-w-xs">
+        <span className="max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]">
+          {row.getValue("date")?.toLocaleDateString() || "N/A"}
+        </span>
+      </div>
+    ),
+    filterFn: (row, id, value) => {
+      return value.includes(row.getValue(id));
+    },
+  },
+  {
     accessorKey: "estado",
 
     header: ({ column }) => (

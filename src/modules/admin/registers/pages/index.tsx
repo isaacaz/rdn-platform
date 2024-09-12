@@ -32,8 +32,8 @@ export default function AdminRegisterBusinessPage() {
       <div className="flex flex-col gap-5 ">
         <div className="flex items-start justify-between">
           <Heading
-            title={`Registro Empresas (${registerBusinesss.length})`}
-            description="Listado de departamentos de la institución registrados en el sistema. Puedes crear, editar y eliminar departamentos."
+            title={`Inscripciones (${registerBusinesss.length})`}
+            description="Aquí puedes ver el listado de empresas inscritas para el evento. Tienes la opción de aprobar o rechazar la inscripcion según sea necesario."
           />
         </div>
         <Separator />

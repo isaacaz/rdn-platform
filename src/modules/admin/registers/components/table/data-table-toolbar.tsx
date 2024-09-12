@@ -7,7 +7,7 @@ import { DataTableViewOptions } from "./data-table-view-options";
 import { DataTableToolbarOptions } from "./data-table-toolbar-options";
 import { DataTableFacetedFilter } from "./data-table-faceted-filter";
 import { useMemo } from "react";
-import { Department } from "../../data/schema";
+import { RegisterBusiness } from "@/modules/register-business/data/schema";
 
 interface DataTableToolbarProps<TData> {
   table: Table<TData>;
@@ -18,12 +18,12 @@ export function DataTableToolbar<TData>({
 }: DataTableToolbarProps<TData>) {
   const isFiltered = table.getState().columnFilters.length > 0;
 
-  const data = table.options.data as Department[];
+  const data = table.options.data as RegisterBusiness[];
 
   const statuses = useMemo(() => {
     const statusesSet = new Set<string>();
     data.forEach((department) => {
-      if (department.status) statusesSet.add(department.status);
+      if (department.estado) statusesSet.add(department.estado);
     });
 
     const statuses = Array.from(statusesSet);
@@ -47,9 +47,9 @@ export function DataTableToolbar<TData>({
       </div>
 
       <div className="flex justify-between items-center">
-        {table.getColumn("status") && (
+        {table.getColumn("estado") && (
           <DataTableFacetedFilter
-            column={table.getColumn("status")}
+            column={table.getColumn("estado")}
             title="Estado"
             options={statuses}
           />
