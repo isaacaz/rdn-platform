@@ -111,7 +111,7 @@ export const registerBusinessSchema = z.object({
       nroDocumento: z
         .string()
         .min(1, "El número de documento no puede estar vacío."),
-      complemento: z.string().min(1, "El complemento no puede estar vacío."),
+      //  complemento: z.string().min(1, "El complemento no puede estar vacío."),
       tipoDocumento: z.enum(["NIT", "CI"]),
       correo: z
         .string()
