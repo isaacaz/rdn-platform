@@ -176,6 +176,8 @@ export const useAuth = () => {
     },
   });
 
+  const isAdmin = !!authStore.user.profile?.rol;
+
   return {
     ...authStore,
     onLogin,
@@ -187,6 +189,7 @@ export const useAuth = () => {
     signInMutation,
     signInMicrosoftMutation,
     signInGoogleMutation,
+    isAdmin,
     /*     signInLinkMutation, */
   };
 };

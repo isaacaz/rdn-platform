@@ -17,6 +17,8 @@ import { useAuth } from "../hooks/use-auth";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { LoginForm, loginFormSchema } from "../data/schema";
 
+const BASE_URL = import.meta.env.PUBLIC_BASE_URL;
+
 export function LoginAuthForm() {
   const { signInGoogleMutation, signInMutation } = useAuth();
   const [searchParams] = useSearchParams();
@@ -33,7 +35,9 @@ export function LoginAuthForm() {
   const microsoftSignIn = async () => {
     const response = await signInGoogleMutation.mutateAsync();
     const callbackUrl = searchParams.get("callbackUrl");
-    window.location = import.meta.env.PUBLIC_BASE_URL + callbackUrl ?? "/";
+    window.location = BASE_URL
+      ? import.meta.env.PUBLIC_BASE_URL + callbackUrl ?? "/"
+      : callbackUrl ?? "/";
   };
 
   const onSubmit = async (values: LoginForm) => {
