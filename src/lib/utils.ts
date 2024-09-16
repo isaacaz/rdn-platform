@@ -1,3 +1,4 @@
+import { useAuthStore } from "@/store/use-auth-store";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -22,3 +23,8 @@ export function formatBytes(
     sizeType === "accurate" ? accurateSizes[i] ?? "Bytest" : sizes[i] ?? "Bytes"
   }`;
 }
+
+export const CAN = (permission: string) => {
+  const permissions = useAuthStore.getState().user.profile?.can ?? [];
+  return permissions.includes(permission);
+};
