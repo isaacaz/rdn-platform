@@ -11,6 +11,7 @@ export const userSchema = z.object({
   hasAccount: z.boolean().optional(),
   createAccount: z.boolean().optional(),
   sendEmail: z.boolean().optional(),
+  can: z.array(z.string()).optional(),
 });
 
 export type User = z.infer<typeof userSchema>;
