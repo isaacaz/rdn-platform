@@ -14,6 +14,7 @@ import { useControllableState } from "@/hooks/use-controllabe-state";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { File } from "lucide-react";
 
 interface FileUploaderProps extends React.HTMLAttributes<HTMLDivElement> {
   /**
@@ -136,7 +137,9 @@ export function FileUploader(props: FileUploaderProps) {
 
       if (rejectedFiles.length > 0) {
         rejectedFiles.forEach(({ file }) => {
-          toast.error(`Archivo ${file.name} fue rechazado.`);
+          toast.error(
+            `Archivo ${file.name} fue rechazado. Asegurate de que sea una imagen,pdf y no exceda los 2MB`
+          );
         });
       }
 
@@ -278,16 +281,27 @@ function FileCard({ file, progress, onRemove }: FileCardProps) {
   return (
     <div className="relative flex items-center space-x-4">
       <div className="flex flex-1 space-x-4">
-        {isFileWithPreview(file) ? (
-          <img
-            src={file.preview}
-            alt={file.name}
-            width={48}
-            height={48}
-            loading="lazy"
-            className="aspect-square shrink-0 rounded-md object-cover"
-          />
-        ) : null}
+        {file.type.includes("image") ? (
+          <>
+            {isFileWithPreview(file) ? (
+              <img
+                src={file.preview}
+                alt={file.name}
+                width={48}
+                height={48}
+                loading="lazy"
+                className="aspect-square shrink-0 rounded-md object-cover"
+              />
+            ) : null}
+          </>
+        ) : (
+          <>
+            <div className="aspect-square shrink-0 rounded-md object-cover">
+              <File />
+            </div>
+          </>
+        )}
+
         <div className="flex w-full flex-col gap-2">
           <div className="space-y-px">
             <p className="line-clamp-1 text-sm font-medium text-foreground/80">

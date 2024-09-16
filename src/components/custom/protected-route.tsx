@@ -23,12 +23,7 @@ const ProtectedRoute: React.FC<
   });
 
   if (!isAllowed && !isAuthRoute) {
-    return (
-      <Navigate
-        to={`${redirectTo}?${queryParams}`} /* CONCATEINAR MAS QUERY STRINGS SI HAY EN LA URL */
-        replace
-      />
-    );
+    return <Navigate to={`${redirectTo}?${queryParams}`} replace />;
   }
 
   if (isAllowed && isAuthRoute) {

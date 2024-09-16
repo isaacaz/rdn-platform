@@ -15,7 +15,7 @@ import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { EmptyCard } from "@/components/custom/empty-card";
 import { Image } from "../ui/image";
 import { Resource } from "@/modules/resources/data/schema";
-import { Trash2 } from "lucide-react";
+import { File, Trash2 } from "lucide-react";
 import { Button } from "../ui/button";
 import { useResourceDelete } from "../../modules/resources/hooks/use-resources.mutations";
 import { confirm } from "@/modules/shared/components/confirm";
@@ -41,15 +41,27 @@ export function UploadedFilesCard({
             <div className="flex w-max space-x-2.5">
               {uploadedFiles.map((file) => (
                 <div key={file.name} className="relative aspect-video">
-                  <Image
-                    src={file.url}
-                    alt={file.name}
-                    preview
-                    /* fill
-                      sizes="(min-width: 640px) 640px, 100vw" */
-                    /*   loading="lazy" */
-                    className="rounded-md object-contain size-40"
-                  />
+                  {file.mimeType.includes("image") ? (
+                    <Image
+                      src={file.url}
+                      alt={file.name}
+                      preview
+                      /* fill
+                     sizes="(min-width: 640px) 640px, 100vw" */
+                      /*   loading="lazy" */
+                      className="rounded-md object-contain size-40"
+                    />
+                  ) : (
+                    <a
+                      href={file.url}
+                      rel="noreferrer"
+                      target="_blank"
+                      className="border rounded-xl size-40 grid place-items-center"
+                    >
+                      <File className="size-16" />
+                      <span className="text-xs text-center">{file.name}</span>
+                    </a>
+                  )}
                   {/* DELETE RESOURCE */}
 
                   <div className="absolute top-0 right-0">
