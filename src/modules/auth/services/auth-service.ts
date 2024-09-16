@@ -52,12 +52,12 @@ const signInWithMicrosoft = async () => {
 
   try {
     response = await signInWithPopup(FirebaseAuth, provider);
-
-    const user = await getProfileByIdUser(response.user.uid);
+    const { uid, email, displayName } = response.user;
 
     return {
-      status: true,
-      user,
+      uid,
+      name: displayName || "Desconocido",
+      email: email || "Unknown",
     };
   } catch (e: any) {
     if (e.code === "user/not-found") {
@@ -70,12 +70,12 @@ const signInWithMicrosoft = async () => {
       throw error;
     }
 
-    /*  if (e.code === "auth/account-exists-with-different-credential") {
+    /*   if (e.code === "auth/account-exists-with-different-credential") {
       const error = new Error("Ya existe una cuenta con este correo.");
       //@ts-expect-error code is not in the Error type
       error.code = "auth/account-exists-with-different-credential";
-    } */
-
+    }
+ */
     throw e;
   }
 };

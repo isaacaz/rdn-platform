@@ -20,7 +20,8 @@ import { LoginForm, loginFormSchema } from "../data/schema";
 const BASE_URL = import.meta.env.PUBLIC_BASE_URL;
 
 export function LoginAuthForm() {
-  const { signInGoogleMutation, signInMutation } = useAuth();
+  const { signInGoogleMutation, signInMutation, signInMicrosoftMutation } =
+    useAuth();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -32,9 +33,20 @@ export function LoginAuthForm() {
     },
   });
 
-  const microsoftSignIn = async () => {
+  const googleSignIn = async () => {
     const response = await signInGoogleMutation.mutateAsync();
-    const callbackUrl = searchParams.get("callbackUrl");
+    const callbackUrl = searchParams.get("callbackUrl") || "";
+    //@ts-ignore
+    window.location = BASE_URL
+      ? import.meta.env.PUBLIC_BASE_URL + callbackUrl ?? "/"
+      : callbackUrl ?? "/";
+  };
+
+  const microsoftSignIn = async () => {
+    const response = await signInMicrosoftMutation.mutateAsync();
+    const callbackUrl = searchParams.get("callbackUrl") || "";
+
+    //@ts-ignore
     window.location = BASE_URL
       ? import.meta.env.PUBLIC_BASE_URL + callbackUrl ?? "/"
       : callbackUrl ?? "/";
@@ -44,7 +56,10 @@ export function LoginAuthForm() {
     const response = await signInMutation.mutateAsync(values);
   };
 
-  const isLoading = signInMutation.isPending || signInGoogleMutation.isPending;
+  const isLoading =
+    signInMutation.isPending ||
+    signInGoogleMutation.isPending ||
+    signInMicrosoftMutation.isPending;
 
   return (
     <Form {...form}>
@@ -111,19 +126,35 @@ export function LoginAuthForm() {
         </div>
       </div>
 
-      <Button
-        variant="outline"
-        type="button"
-        disabled={isLoading}
-        onClick={microsoftSignIn}
-      >
-        {isLoading ? (
-          <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />
-        ) : (
-          <Icons.google className="mr-2 h-4 w-4" />
-        )}{" "}
-        Google
-      </Button>
+      <div className="flex  gap-2 justify-center items-center">
+        <Button
+          variant="outline"
+          type="button"
+          disabled={isLoading}
+          onClick={googleSignIn}
+        >
+          {isLoading ? (
+            <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <Icons.google className="mr-2 h-4 w-4" />
+          )}{" "}
+          Google
+        </Button>
+
+        <Button
+          variant="outline"
+          type="button"
+          disabled={isLoading}
+          onClick={microsoftSignIn}
+        >
+          {isLoading ? (
+            <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <Icons.microsoft className="mr-2 h-4 w-4" />
+          )}{" "}
+          Microsoft
+        </Button>
+      </div>
     </Form>
   );
 }
