@@ -1,7 +1,7 @@
 import ProtectedRoute from "@/components/custom/protected-route";
 import LoginPage from "@/modules/auth/pages/login/login";
 import { Admin, Analytics, Landing, Root } from "@/pages/pages";
-import { Outlet, type RouteObject } from "react-router-dom";
+import { Navigate, Outlet, type RouteObject } from "react-router-dom";
 import { QueryParamProvider } from "use-query-params";
 import { ReactRouter6Adapter } from "use-query-params/adapters/react-router-6";
 import querystring from "query-string";
@@ -15,6 +15,9 @@ import RegisterBusinessPage from "@/modules/register-business/pages";
 import RegisterBusinessEditPage from "@/modules/register-business/pages/[id]";
 import SelectPlan from "@/modules/home/pages/select-plan";
 import AdminRegisterBusinessPage from "@/modules/admin/registers/pages";
+import AdminRegisterBusinessFormPage from "@/modules/admin/registers/pages/form/create";
+import AdminRegisterBusinessEditFormPage from "@/modules/admin/registers/pages/form/[id]";
+import DashboardPage from "../modules/admin/dashboard/pages/index";
 
 export const buildRoutes = (
   isAuth: boolean,
@@ -65,11 +68,29 @@ export const buildRoutes = (
                   children: [
                     {
                       path: "",
-                      element: <h1>HOLA</h1>,
+                      element: <DashboardPage />,
                     },
                     {
                       path: "registros",
-                      element: <AdminRegisterBusinessPage />,
+                      element: (
+                        <div className=" place-items-center min-h-[calc(100svh-var(--header-height))] ">
+                          <Outlet />
+                        </div>
+                      ),
+                      children: [
+                        {
+                          path: "",
+                          element: <AdminRegisterBusinessPage />,
+                        },
+                        {
+                          path: "form/create",
+                          element: <AdminRegisterBusinessFormPage />,
+                        },
+                        {
+                          path: "form/edit/:id",
+                          element: <AdminRegisterBusinessEditFormPage />,
+                        },
+                      ],
                     },
                   ],
                 },
@@ -102,7 +123,7 @@ export const buildRoutes = (
         {
           //404
           path: "*",
-          element: <h1>404 Not Found</h1>,
+          element: <Navigate to="/" />,
         },
       ],
     },

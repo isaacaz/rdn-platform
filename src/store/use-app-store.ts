@@ -1,5 +1,6 @@
 import { type StateCreator, create } from "zustand";
 import { mountStoreDevtool } from "simple-zustand-devtools";
+import { plans } from "@/modules/planes/data/data";
 
 type State = {
   selectedPlan: string;
@@ -10,7 +11,7 @@ type Actions = {
 };
 
 const initialStore: State = {
-  selectedPlan: "",
+  selectedPlan: plans[0].slug,
 };
 
 const storeData: StateCreator<State & Actions> = (set) => ({
