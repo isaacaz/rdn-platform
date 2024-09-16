@@ -1,6 +1,6 @@
 import type { Table } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
-import { File } from "lucide-react";
+import { File, PlusCircle } from "lucide-react";
 import { DateRangePickerDialog } from "@/components/ui/date-range-picker-dialog";
 import {
   Popover,
@@ -12,6 +12,8 @@ import { RegisterBusiness } from "@/modules/register-business/data/schema";
 import { DateRange } from "react-day-picker";
 import toast from "react-hot-toast";
 import { endOfDay, startOfDay } from "date-fns";
+import { Link } from "react-router-dom";
+import { CAN } from "@/lib/utils";
 
 interface DataTableViewOptionsProps<TData> {
   table: Table<TData>;
@@ -22,7 +24,7 @@ export function DataTableToolbarOptions<TData>({
 }: DataTableViewOptionsProps<TData>) {
   const data = table.options.data as RegisterBusiness[];
 
-  const handleExportData = async () => {};
+  const canCreate = CAN("CREAR_INSCRIPCION");
 
   return (
     <>
@@ -37,14 +39,16 @@ export function DataTableToolbarOptions<TData>({
       {/*
        */}
 
-      {/*       <Link to={links.create}>
-        <Button size="sm" className="h-8 gap-1">
-          <PlusCircle className="h-3.5 w-3.5" />
-          <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-            Nuevo
-          </span>
-        </Button>
-      </Link> */}
+      {canCreate && (
+        <Link to={"/registros/form/create"}>
+          <Button size="sm" className="h-8 gap-1">
+            <PlusCircle className="h-3.5 w-3.5" />
+            <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+              Nuevo
+            </span>
+          </Button>
+        </Link>
+      )}
     </>
   );
 }

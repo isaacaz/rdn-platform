@@ -15,6 +15,7 @@ import {
 import { useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import toast from "react-hot-toast";
+import { CAN } from "@/lib/utils";
 
 const DEFAULT_MESSAGE_REJECT =
   "Lamentablemente, no hemos recibido un comprobante de pago válido para su inscripción. Por favor, verifique que el pago haya sido realizado correctamente y reenvíe el comprobante. Si necesita ayuda, no dude en contactarnos.";
@@ -38,30 +39,29 @@ export function CellStatus<TData>({ row }: CellStatusProps<TData>) {
 
   const isSubmitting = departmenUpdateMutation.isPending;
 
+  const canApprove = CAN("APROBAR_INSCRIPCION");
+  const canReject = CAN("RECHAZAR_INSCRIPCION");
+
   return (
     <div className="flex">
-      <Button
-        variant={"ghost"}
-        size={"icon"}
-        onClick={() => onUpdateStatus("Aprobado")}
-        disabled={isSubmitting || registerBusiness.estado === "Aprobado"}
-      >
-        <Check className="text-green-400" />
-      </Button>
+      {canApprove && (
+        <Button
+          variant={"ghost"}
+          size={"icon"}
+          onClick={() => onUpdateStatus("Aprobado")}
+          disabled={isSubmitting || registerBusiness.estado === "Aprobado"}
+        >
+          <Check className="text-green-400" />
+        </Button>
+      )}
 
-      {/* <Button
-        variant={"ghost"}
-        size={"icon"}
-        onClick={() => onUpdateStatus("Rechazado")}
-      >
-        <X className="text-red-400" />
-      </Button> */}
-
-      <RejectOption
-        registerBusiness={registerBusiness}
-        departmenUpdateMutation={departmenUpdateMutation}
-        isSubmitting={isSubmitting}
-      />
+      {canReject && (
+        <RejectOption
+          registerBusiness={registerBusiness}
+          departmenUpdateMutation={departmenUpdateMutation}
+          isSubmitting={isSubmitting}
+        />
+      )}
     </div>
   );
 }

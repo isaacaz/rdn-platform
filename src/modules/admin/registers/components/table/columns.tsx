@@ -8,6 +8,11 @@ import CopyId from "@/modules/shared/components/copy-id";
 import { CellStatus } from "./cell-status";
 import { RegisterBusiness } from "@/modules/register-business/data/schema";
 import { Badge } from "@/components/ui/badge";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 const variantStatus = {
   Aprobado: "success",
@@ -131,6 +136,7 @@ export const columns: ColumnDef<RegisterBusiness>[] = [
     cell: ({ row }) => (
       <div className="flex space-x-2 max-w-xs">
         <span className="max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]">
+          {/* @ts-ignore */}
           {row.getValue("date")?.toLocaleDateString() || "N/A"}
         </span>
       </div>
@@ -138,6 +144,50 @@ export const columns: ColumnDef<RegisterBusiness>[] = [
     filterFn: (row, id, value) => {
       return value.includes(row.getValue(id));
     },
+  },
+  {
+    accessorKey: "tipoUsuario",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Registrado Por" />
+    ),
+    cell: ({ row }) => (
+      <div className="flex space-x-2 max-w-xs">
+        <span className="max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]">
+          {/* @ts-ignore */}
+          {row.getValue("tipoUsuario") || "N/A"}
+        </span>
+      </div>
+    ),
+  },
+  {
+    accessorKey: "plan-select",
+    accessorFn: (row) => `${row.plan} - Bs. ${row.monto}`,
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Plan" />
+    ),
+    cell: ({ row }) => (
+      <>
+        <Tooltip>
+          <TooltipTrigger>
+            <div className="flex space-x-2 max-w-xs">
+              <span className="max-w-20 truncate font-medium ">
+                {/* @ts-ignore */}
+                {row.getValue("plan-select").split("-")[0] || "N/A"}
+              </span>
+              -
+              <span className="max-w-36 truncate font-medium ">
+                {/* @ts-ignore */}
+                {row.getValue("plan-select").split("-")[1] || "N/A"}
+              </span>
+            </div>
+          </TooltipTrigger>
+          <TooltipContent>
+            {" "}
+            {row.getValue("plan-select") || "N/A"}
+          </TooltipContent>
+        </Tooltip>
+      </>
+    ),
   },
   {
     accessorKey: "estado",

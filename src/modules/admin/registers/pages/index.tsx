@@ -27,7 +27,7 @@ export default function AdminRegisterBusinessPage() {
       title="Registro Empresas"
       breadcrumbItems={breadcrumbItems}
       className="w-full"
-      classNameContainer="max-w-6xl"
+      classNameContainer="max-w-7xl"
     >
       <div className="flex flex-col gap-5 ">
         <div className="flex items-start justify-between">
