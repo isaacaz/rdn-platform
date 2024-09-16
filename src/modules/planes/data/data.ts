@@ -126,7 +126,7 @@ export const planFeatures: PlanFeature[] = [
 export const plans: Plan[] = [
   {
     slug: "empresas",
-    title: "Empresas",
+    title: "Empresas Participantes EXPOSUR",
     price: 100,
     description: "Participa en la Rueda de Negocios",
     features: [
@@ -138,7 +138,7 @@ export const plans: Plan[] = [
   },
   {
     slug: "publico-general",
-    title: "Publico General",
+    title: "Empresas en General",
     price: 200,
     description: "Plan ideal para negocios emergentes",
     features: [
@@ -146,11 +146,11 @@ export const plans: Plan[] = [
       "Networking avanzado",
       "Asesoría personalizada",
     ],
-    populate: true,
+    populate: false,
   },
   {
     slug: "empresa-stand",
-    title: "Empresa con Stand",
+    title: "Empresa con stand Rueda de Negocios",
     price: 400,
     description: "Perfecto para empresas en expansión",
     features: [
