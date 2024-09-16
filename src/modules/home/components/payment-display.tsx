@@ -35,13 +35,13 @@ export const PaymentDisplay: React.FC<Props> = (props) => {
           </li>
           <li>Una vez realizado el pago, obtenga su comprobante.</li>
           <li>
-            A continuación, confirme el pago y suba el comprobante en el
-            formulario proporcionado.
+            A continuación, confirme su inscripción, complete el formulario
+            proporcionado y suba el comprobante de pago.
           </li>
         </ol>
         <div className="flex justify-center">
           <img
-            src="https://blog.ifixgadgets.ng/wp-content/uploads/2022/12/QR_code_for_mobile_English_Wikipedia.svg_.png"
+            src="https://firebasestorage.googleapis.com/v0/b/rueda-de-negocios-88f30.appspot.com/o/qr.jpg?alt=media"
             alt="QR Code for payment"
             className="w-48 h-full object-cover"
           />
@@ -51,18 +51,18 @@ export const PaymentDisplay: React.FC<Props> = (props) => {
         <div className="w-full space-y-1 flex flex-col gap-1">
           <Button className="w-full" variant={"outline"}>
             <a
-              href="https://blog.ifixgadgets.ng/wp-content/uploads/2022/12/QR_code_for_mobile_English_Wikipedia.svg_.png"
+              href="https://firebasestorage.googleapis.com/v0/b/rueda-de-negocios-88f30.appspot.com/o/qr.jpg?alt=media"
               download
               target="_blank"
               rel="noreferrer"
               className="flex gap-2 items-center"
             >
-              Descargar Comprobante <Download size={20} />
+              Descargar Qr <Download size={20} />
             </a>
           </Button>
 
           <Link to="/registro-empresa">
-            <Button className="w-full">Confirmar Pago</Button>
+            <Button className="w-full">Confirmar Registro</Button>
           </Link>
         </div>
       </CardFooter>

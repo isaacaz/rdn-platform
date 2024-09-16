@@ -28,7 +28,7 @@ export const CurrentPlan: React.FC<Props> = (props) => {
   return (
     <Card {...rest} className={cn(["w-full mx-auto", className])}>
       <CardHeader>
-        <CardTitle className="text-2xl  text-center">
+        <CardTitle className="text-2xl  text-center max-w-md mx-auto">
           Actualmente tienes el plan <span className="font-bold">{title} </span>
           seleccionado
         </CardTitle>

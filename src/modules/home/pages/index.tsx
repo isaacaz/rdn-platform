@@ -14,7 +14,7 @@ const HomePageBusiness = () => {
       {
         field: "idUser",
         operator: "==",
-        value: user.uid,
+        value: user.email,
       },
     ],
   });
