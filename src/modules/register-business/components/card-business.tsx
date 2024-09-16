@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { ExternalLink, Phone, Mail, Globe } from "lucide-react";
+import { ExternalLink, Phone, Mail, Globe, File } from "lucide-react";
 import { RegisterBusiness } from "../data/schema";
 
 type Props = {
@@ -49,17 +49,25 @@ export const CardBusiness: React.FC<Props> = ({ register }) => {
           </div>
           <div>
             <p className="text-sm text-muted-foreground">Correo Electrónico</p>
-            <p className="font-medium flex items-center">
+            <a
+              href={`mailto:${register.emailEmpresa}`}
+              className="font-medium flex items-center"
+            >
               <Mail className="w-4 h-4 mr-1" />
               {register.emailEmpresa}
-            </p>
+            </a>
           </div>
           <div>
             <p className="text-sm text-muted-foreground">Página Web</p>
-            <p className="font-medium flex items-center">
+            <a
+              className="font-medium flex items-center"
+              href={register.paginaWeb}
+              target="_blank"
+              rel="noreferrer"
+            >
               <Globe className="w-4 h-4 mr-1" />
-              {register.paginaWeb}
-            </p>
+              {register.paginaWeb} <ExternalLink className="w-4 h-4 ml-1" />
+            </a>
           </div>
           <div className="col-span-2">
             <p className="text-sm text-muted-foreground">Actividad/Rubro</p>
@@ -122,6 +130,38 @@ export const CardBusiness: React.FC<Props> = ({ register }) => {
       <Separator />
 
       <section>
+        <h2 className="text-xl font-semibold mb-2">Detalles de Facturación</h2>
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <p className="text-sm text-muted-foreground">Razón Social</p>
+            <p className="font-medium">{register.facturacion?.razonSocial}</p>
+          </div>
+          <div>
+            <p className="text-sm text-muted-foreground">Número de Documento</p>
+            <p className="font-medium">{register.facturacion?.nroDocumento}</p>
+          </div>
+          <div>
+            <p className="text-sm text-muted-foreground">Complemento</p>
+            <p className="font-medium">{register.facturacion?.complemento}</p>
+          </div>
+          <div>
+            <p className="text-sm text-muted-foreground">Tipo de Documento</p>
+            <p className="font-medium">{register.facturacion?.tipoDocumento}</p>
+          </div>
+          <div>
+            <p className="text-sm text-muted-foreground">Correo Electrónico</p>
+            <p className="font-medium flex items-center">
+              <Mail className="w-4 h-4 mr-1" />{" "}
+              {/* Asegúrate de tener el ícono Mail o reemplázalo por el ícono adecuado */}
+              {register.facturacion?.correo}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <Separator />
+
+      <section>
         <h2 className="text-xl font-semibold mb-2">Estado de la Inscripción</h2>
         <div className="space-y-2">
           <div className="flex items-center justify-between">
@@ -131,7 +171,7 @@ export const CardBusiness: React.FC<Props> = ({ register }) => {
                 register.estado === "Aprobado"
                   ? "success"
                   : register.estado === "Pendiente"
-                  ? "neutral"
+                  ? "warning"
                   : "destructive"
               }
             >
@@ -140,8 +180,22 @@ export const CardBusiness: React.FC<Props> = ({ register }) => {
           </div>
 
           <div>
-            <h2 className="text-xl font-semibold mb-2">Comprobante de Pago</h2>
-            <img src={register.resource?.url} alt="Imagen Recibo" />
+            {register.resource?.mimeType?.includes("image") ? (
+              <img src={register.resource?.url} alt="Imagen Recibo" />
+            ) : (
+              <a
+                href={register.resource?.url}
+                rel="noreferrer"
+                target="_blank"
+                className="border rounded-xl size-40 grid place-items-center"
+              >
+                <File className="size-16" />
+                <span className="text-xs text-center">
+                  {register.resource?.name}
+                </span>
+              </a>
+            )}
+
             <Button
               variant="link"
               className="p-0 h-auto font-medium"
@@ -149,7 +203,7 @@ export const CardBusiness: React.FC<Props> = ({ register }) => {
                 window.open(register.resource?.url || "", "_blank");
               }}
             >
-              Ver Recibo <ExternalLink className="w-4 h-4 ml-1" />
+              Ver Comprobante <ExternalLink className="w-4 h-4 ml-1" />
             </Button>
           </div>
         </div>

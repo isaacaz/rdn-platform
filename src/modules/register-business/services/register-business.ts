@@ -24,7 +24,6 @@ import { transformFirebaseData } from "@/lib/transform-firebase-data";
 const FIREBASE_KEY = "RegisterBusiness";
 
 const getAll = async (params?: FirebaseParamsQuery<RegisterBusiness>) => {
-  console.log("🚀 ~ getAll ~ params:", params);
   try {
     const dataRef = collection(FirebaseDB, FIREBASE_KEY);
     const queryFilters: any[] = [];
@@ -56,7 +55,6 @@ const getAll = async (params?: FirebaseParamsQuery<RegisterBusiness>) => {
             ? await userService.getById(data.idUserHead || "")
             : undefined; */
         const resource = await resourceService.getById(data.idResource);
-        console.log("🚀 ~ snapshot.docs.map ~ resource:", resource);
 
         return {
           ...data,

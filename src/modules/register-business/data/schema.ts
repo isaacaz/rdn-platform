@@ -48,7 +48,10 @@ export const registerBusinessSchema = z.object({
   paginaWeb: z
     .string()
     .min(1, "La página web no puede estar vacía.")
-    .max(255, "La página web no puede exceder los 255 caracteres."),
+    .max(500, "La página web no puede exceder los 500 caracteres.")
+    .refine((value) => /^https:\/\/[^\s/$.?#].[^\s]*$/.test(value), {
+      message: "La página web debe tener el formato https://tu-dominio.",
+    }),
   actividadRubro: z
     .string()
     .min(1, "La actividad o rubro no puede estar vacío.")
@@ -90,12 +93,31 @@ export const registerBusinessSchema = z.object({
     .string()
     .min(1, "La demanda de productos no puede estar vacía.")
     .max(255, "La demanda de productos no puede exceder los 255 caracteres."),
-  idResource: z.string().min(2, "El comprobante de pago es necesario."),
+  idResource: z
+    .string()
+    .min(1, "El comprobante de pago es necesario.")
+    .default(""),
   resource: resourceSchema.optional().nullable(),
   idUser: z.string(),
   estado: z.enum(["Pendiente", "Aprobado", "Rechazado"]),
   date: z.date().default(() => new Date()),
   motivo: z.string().optional(),
+  plan: z.string(),
+  monto: z.number(),
+  tipoUsuario: z.enum(["EMPRESA", "ADMINISTRADOR"]),
+  facturacion: z
+    .object({
+      razonSocial: z.string().min(1, "La razón social no puede estar vacía."),
+      nroDocumento: z
+        .string()
+        .min(1, "El número de documento no puede estar vacío."),
+      complemento: z.string().min(1, "El complemento no puede estar vacío."),
+      tipoDocumento: z.enum(["NIT", "CI"]),
+      correo: z
+        .string()
+        .email("El correo electrónico no tiene un formato válido."),
+    })
+    .optional(),
 });
 
 export type RegisterBusiness = z.infer<typeof registerBusinessSchema>;

@@ -32,8 +32,8 @@ export const PaymentDisplay: React.FC<Props> = ({ plan }) => {
           </li>
           <li>Una vez realizado el pago, obtenga su comprobante.</li>
           <li>
-            A continuación, confirme el pago y suba el comprobante en el
-            formulario proporcionado.
+            A continuación, confirme su inscripción, complete el formulario
+            proporcionado y suba el comprobante de pago.
           </li>
         </ol>
         <div className="flex justify-center">
@@ -57,7 +57,7 @@ export const PaymentDisplay: React.FC<Props> = ({ plan }) => {
               Descargar Comprobante <Download size={20} />
             </a>
           </Button>
-          <Button className="w-full">Confirmar Pago</Button>
+          <Button className="w-full">Confirmar Registro</Button>
         </div>
       </CardFooter>
     </Card>

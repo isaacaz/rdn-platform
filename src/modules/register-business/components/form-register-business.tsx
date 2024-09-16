@@ -25,22 +25,38 @@ import { FileUploader } from "@/components/ui/file-uploader";
 import { UploadedFilesCard } from "@/components/custom/uploaded-files-card";
 import { confirm } from "@/modules/shared/components/confirm";
 import { useResourceDelete } from "@/modules/resources/hooks/use-resources.mutations";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
+import { useAppStore } from "@/store/use-app-store";
+import { plans } from "@/modules/planes/data/data";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface SubjectFormProps {
   initialData?: RegisterBusiness | null;
+  onSubmitRedirect?: string;
 }
 
 export const FormRegisterBussiness: React.FC<SubjectFormProps> = ({
   initialData: initial,
+  onSubmitRedirect = "/",
 }) => {
   const registerBusinessCreate = useRegisterBusinessCreate();
   const registerBusinessUpdate = useRegisterBusinessUpdate();
   const resourceDeleteMutation = useResourceDelete();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
+  const { selectedPlan } = useAppStore();
+
+  const currentPlan = plans.find((plan) => plan.slug === selectedPlan);
+
+  const [step, setStep] = useState("empresa");
 
   const [initialData, setInitialData] = useState(initial);
 
@@ -66,25 +82,33 @@ export const FormRegisterBussiness: React.FC<SubjectFormProps> = ({
         telefonoParticipante: "",
         ofertaProductos: "",
         demandaProductos: "",
-        idUser: user.uid,
+        idUser: isAdmin ? "" : user.email,
+        tipoUsuario: isAdmin ? "ADMINISTRADOR" : "EMPRESA",
         estado: "Pendiente",
+        plan: currentPlan?.title,
+        monto: currentPlan?.price,
+        facturacion: {
+          razonSocial: "",
+          nroDocumento: "",
+          complemento: "",
+          tipoDocumento: "NIT",
+          correo: "",
+        },
       } as const);
 
-  const form = useForm<z.infer<typeof registerBusinessSchema>>({
+  const form = useForm<RegisterBusiness>({
     resolver: zodResolver(
       registerBusinessSchema.omit(initialDataId ? {} : { id: true })
     ),
     defaultValues,
+    mode: "all",
   });
-
-  console.log(form.formState.errors);
 
   const { uploadFiles, progresses, uploadedFiles, isUploading } = useUploadFile(
     {
       clearOnCompleted: true,
       onCompleted: (images) => {
         if (!images.length) return;
-
         form.setValue("idResource", images[0].id);
       },
     }
@@ -118,21 +142,48 @@ export const FormRegisterBussiness: React.FC<SubjectFormProps> = ({
   };
 
   const onSubmit = async (values: z.infer<typeof registerBusinessSchema>) => {
-    console.log("🚀 ~ onSubmit ~ values:", values);
     try {
       if (initialData) {
         await registerBusinessUpdate.mutateAsync({
           id: initialData.id || "",
           ...values,
+          estado: "Pendiente",
         });
       } else {
         await registerBusinessCreate.mutateAsync(values);
       }
-      navigate("/");
+      onSubmitRedirect && navigate(onSubmitRedirect);
     } catch (error: any) {
       console.log(error);
     }
   };
+
+  const nextStep = () => {
+    if (step === "empresa") {
+      setStep("participante");
+      return;
+    }
+    if (step === "participante") {
+      setStep("facturacion");
+      return;
+    }
+
+    form.handleSubmit(onSubmit)();
+  };
+
+  useEffect(() => {
+    if (currentPlan) {
+      form.setValue("plan", currentPlan.title);
+      form.setValue("monto", currentPlan.price);
+    }
+  }, [currentPlan]);
+
+  useEffect(() => {
+    const email = form.watch("emailEmpresa");
+    if (isAdmin && email) {
+      form.setValue("idUser", email);
+    }
+  }, [isAdmin, form.watch("emailEmpresa")]);
 
   return (
     <>
@@ -142,11 +193,11 @@ export const FormRegisterBussiness: React.FC<SubjectFormProps> = ({
           onSubmit={form.handleSubmit(onSubmit)}
           className="space-y-8"
         >
-          <Tabs defaultValue="empresa">
+          <Tabs value={step} onValueChange={setStep}>
             <TabsList className="grid w-full grid-cols-3 sticky top-4">
               <TabsTrigger value="empresa">Empresa</TabsTrigger>
               <TabsTrigger value="participante">Participante</TabsTrigger>
-              <TabsTrigger value="info">Otro</TabsTrigger>
+              <TabsTrigger value="facturacion">Facturación</TabsTrigger>
             </TabsList>
 
             <TabsContent value="empresa" className="space-y-6">
@@ -155,10 +206,10 @@ export const FormRegisterBussiness: React.FC<SubjectFormProps> = ({
                 name="nombreEmpresa"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nombre Empresa</FormLabel>
+                    <FormLabel>Nombre de la empresa</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Placeholder"
+                        placeholder=""
                         {...field}
                         disabled={registerBusinessCreate.isPending}
                       />
@@ -175,11 +226,11 @@ export const FormRegisterBussiness: React.FC<SubjectFormProps> = ({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      Nombre del Representante Legal/Gerente
+                      Nombre del representante legal/gerente
                     </FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Placeholder"
+                        placeholder=""
                         {...field}
                         disabled={registerBusinessCreate.isPending}
                       />
@@ -195,10 +246,10 @@ export const FormRegisterBussiness: React.FC<SubjectFormProps> = ({
                 name="lugarResidenciaEmpresa"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Lugar de Residencia de la Empresa</FormLabel>
+                    <FormLabel>Lugar de residencia de la empresa</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Placeholder"
+                        placeholder=""
                         {...field}
                         disabled={registerBusinessCreate.isPending}
                       />
@@ -214,10 +265,10 @@ export const FormRegisterBussiness: React.FC<SubjectFormProps> = ({
                 name="pais"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Pais</FormLabel>
+                    <FormLabel>País</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Placeholder"
+                        placeholder=""
                         {...field}
                         disabled={registerBusinessCreate.isPending}
                       />
@@ -233,10 +284,10 @@ export const FormRegisterBussiness: React.FC<SubjectFormProps> = ({
                 name="direccion"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Direccion</FormLabel>
+                    <FormLabel>Dirección</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Placeholder"
+                        placeholder=""
                         {...field}
                         disabled={registerBusinessCreate.isPending}
                       />
@@ -255,7 +306,7 @@ export const FormRegisterBussiness: React.FC<SubjectFormProps> = ({
                     <FormLabel>Nit</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Placeholder"
+                        placeholder=""
                         {...field}
                         disabled={registerBusinessCreate.isPending}
                       />
@@ -271,13 +322,9 @@ export const FormRegisterBussiness: React.FC<SubjectFormProps> = ({
                 name="telefonoEmpresa"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Telefono Empresa</FormLabel>
+                    <FormLabel>Teléfono</FormLabel>
                     <FormControl>
-                      <Input
-                        type="number"
-                        placeholder="Placeholder"
-                        {...field}
-                      />
+                      <Input type="number" placeholder="" {...field} />
                     </FormControl>
                     <FormDescription></FormDescription>
                     <FormMessage />
@@ -290,15 +337,19 @@ export const FormRegisterBussiness: React.FC<SubjectFormProps> = ({
                 name="emailEmpresa"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email Empresa</FormLabel>
+                    <FormLabel>E-Mail</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Placeholder"
+                        placeholder=""
                         {...field}
                         disabled={registerBusinessCreate.isPending}
                       />
                     </FormControl>
-                    <FormDescription></FormDescription>
+                    <FormDescription>
+                      {!isAdmin
+                        ? ""
+                        : "Este email será utilizado para que la empresa pueda acceder a la plataforma. y la inscripción de la empresa se asociará a este email. (Google,Microsoft,Apple). Asegúrese de que sea una dirección válida y de acceso frecuente."}
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -309,15 +360,18 @@ export const FormRegisterBussiness: React.FC<SubjectFormProps> = ({
                 name="paginaWeb"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Pagina Web</FormLabel>
+                    <FormLabel>Página web</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Placeholder"
+                        placeholder=""
                         {...field}
                         disabled={registerBusinessCreate.isPending}
                       />
                     </FormControl>
-                    <FormDescription></FormDescription>
+                    <FormDescription>
+                      Puede ser una página web de cualquier tipo, como un perfil
+                      de redes sociales o un sitio corporativo.
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -331,7 +385,45 @@ export const FormRegisterBussiness: React.FC<SubjectFormProps> = ({
                     <FormLabel>Actividad/Rubro</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Placeholder"
+                        placeholder=""
+                        {...field}
+                        disabled={registerBusinessCreate.isPending}
+                      />
+                    </FormControl>
+                    <FormDescription></FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="ofertaProductos"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Oferta de productos y/o servicios</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder=""
+                        {...field}
+                        disabled={registerBusinessCreate.isPending}
+                      />
+                    </FormControl>
+                    <FormDescription></FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="demandaProductos"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Demanda de productos y/o servicios</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder=""
                         {...field}
                         disabled={registerBusinessCreate.isPending}
                       />
@@ -349,10 +441,10 @@ export const FormRegisterBussiness: React.FC<SubjectFormProps> = ({
                 name="nombreParticipante"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nombre Participante</FormLabel>
+                    <FormLabel>Nombre del participante</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Placeholder"
+                        placeholder=""
                         {...field}
                         disabled={registerBusinessCreate.isPending}
                       />
@@ -371,7 +463,7 @@ export const FormRegisterBussiness: React.FC<SubjectFormProps> = ({
                     <FormLabel>Ci</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Placeholder"
+                        placeholder=""
                         {...field}
                         disabled={registerBusinessCreate.isPending}
                       />
@@ -387,10 +479,10 @@ export const FormRegisterBussiness: React.FC<SubjectFormProps> = ({
                 name="cargoParticipante"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Cargo del Participante</FormLabel>
+                    <FormLabel>Cargo del participante</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Placeholder"
+                        placeholder=""
                         {...field}
                         disabled={registerBusinessCreate.isPending}
                       />
@@ -409,7 +501,7 @@ export const FormRegisterBussiness: React.FC<SubjectFormProps> = ({
                     <FormLabel>Telefono Participante</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Placeholder"
+                        placeholder=""
                         {...field}
                         disabled={registerBusinessCreate.isPending}
                       />
@@ -425,7 +517,7 @@ export const FormRegisterBussiness: React.FC<SubjectFormProps> = ({
                 name="modalidadParticipacion"
                 render={({ field }) => (
                   <FormItem className="space-y-3">
-                    <FormLabel>Modalidad de Participacion</FormLabel>
+                    <FormLabel>Modalidad de Participación</FormLabel>
                     <FormControl>
                       <RadioGroup
                         onValueChange={field.onChange}
@@ -436,37 +528,107 @@ export const FormRegisterBussiness: React.FC<SubjectFormProps> = ({
                           <FormControl>
                             <RadioGroupItem value="Virtual" />
                           </FormControl>
-                          <FormLabel className="font-normal">virtual</FormLabel>
+                          <FormLabel className="font-normal">Virtual</FormLabel>
                         </FormItem>
                         <FormItem className="flex items-center space-x-3 space-y-0">
                           <FormControl>
                             <RadioGroupItem value="Presencial" />
                           </FormControl>
                           <FormLabel className="font-normal">
-                            presencial
+                            Presencial
                           </FormLabel>
                         </FormItem>
                       </RadioGroup>
                     </FormControl>
-                    <FormDescription>Description</FormDescription>
+
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </TabsContent>
-            <TabsContent value="info" className="space-y-6">
+
+            <TabsContent value="facturacion" className="space-y-6">
               <FormField
                 control={form.control}
-                name="ofertaProductos"
+                name="facturacion.razonSocial"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Oferta de Productos y/o Servicios</FormLabel>
+                    <FormLabel>Razón Social</FormLabel>
                     <FormControl>
-                      <Textarea
-                        placeholder="Placeholder"
-                        {...field}
-                        disabled={registerBusinessCreate.isPending}
-                      />
+                      <Input placeholder="" {...field} />
+                    </FormControl>
+                    <FormDescription></FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="facturacion.nroDocumento"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Documento</FormLabel>
+                      <FormControl>
+                        <Input placeholder="" {...field} />
+                      </FormControl>
+                      <FormDescription></FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="facturacion.complemento"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Complemento</FormLabel>
+                      <FormControl>
+                        <Input placeholder="" {...field} />
+                      </FormControl>
+                      <FormDescription></FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <FormField
+                control={form.control}
+                name="facturacion.tipoDocumento"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Tipo de Documento</FormLabel>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="CI">CI</SelectItem>
+                        <SelectItem value="NIT">NIT</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormDescription></FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="facturacion.correo"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Correo</FormLabel>
+                    <FormControl>
+                      <Input placeholder="" {...field} />
                     </FormControl>
                     <FormDescription></FormDescription>
                     <FormMessage />
@@ -476,33 +638,18 @@ export const FormRegisterBussiness: React.FC<SubjectFormProps> = ({
 
               <FormField
                 control={form.control}
-                name="demandaProductos"
+                name="idResource"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Demanda Productos y/o Servicios</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Placeholder"
-                        {...field}
-                        disabled={registerBusinessCreate.isPending}
-                      />
-                    </FormControl>
-                    <FormDescription></FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="idResource" // TODO: Cambiar por el nombre del campo
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Comprobante de Pago</FormLabel>
+                    <FormLabel>Comprobante de pago</FormLabel>
                     <FormControl>
                       <>
                         <FileUploader
-                          accept={{}}
+                          //@ts-ignore
+                          accept={{
+                            "image/*": [],
+                            "application/pdf": [],
+                          }}
                           maxFiles={1}
                           maxSize={4 * 1024 * 1024}
                           progresses={progresses}
@@ -527,11 +674,14 @@ export const FormRegisterBussiness: React.FC<SubjectFormProps> = ({
 
           <div className="sticky bottom-0 py-2 bg-white">
             <Button
-              type="submit"
+              type="button"
               className="w-full"
               disabled={registerBusinessCreate.isPending}
+              onClick={nextStep}
             >
-              Enviar
+              {step === "empresa" || step === "participante"
+                ? "Siguiente"
+                : "Guardar"}
             </Button>
           </div>
         </form>
