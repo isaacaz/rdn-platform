@@ -12,4 +12,8 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  html: {
+    title: "Rueda de Negocios ",
+    favicon: "./src/assets/favicon.ico",
+  },
 });
