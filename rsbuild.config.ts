@@ -2,18 +2,23 @@ import { defineConfig } from "@rsbuild/core";
 import { pluginReact } from "@rsbuild/plugin-react";
 import path from "node:path";
 
-export default defineConfig({
-  plugins: [pluginReact()],
-  output: {
-    assetPrefix: process.env.PUBLIC_BASE_URL,
-  },
-  source: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
+export default defineConfig(({ envMode }) => {
+  return {
+    plugins: [pluginReact()],
+    output: {
+      assetPrefix: process.env.PUBLIC_BASE_URL,
+      distPath: {
+        root: `./dist/${envMode}`,
+      },
     },
-  },
-  html: {
-    title: "Rueda de Negocios ",
-    favicon: "./src/assets/favicon.ico",
-  },
+    source: {
+      alias: {
+        "@": path.resolve(__dirname, "./src"),
+      },
+    },
+    html: {
+      title: `Rueda de ${process.env.NODE_ENV}`,
+      favicon: "./src/assets/favicon.ico",
+    },
+  };
 });
