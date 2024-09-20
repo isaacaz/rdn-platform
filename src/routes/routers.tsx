@@ -1,6 +1,5 @@
 import ProtectedRoute from "@/components/custom/protected-route";
 import LoginPage from "@/modules/auth/pages/login/login";
-import { Admin, Analytics, Landing, Root } from "@/pages/pages";
 import { Navigate, Outlet, type RouteObject } from "react-router-dom";
 import { QueryParamProvider } from "use-query-params";
 import { ReactRouter6Adapter } from "use-query-params/adapters/react-router-6";
@@ -18,6 +17,8 @@ import AdminRegisterBusinessPage from "@/modules/admin/registers/pages";
 import AdminRegisterBusinessFormPage from "@/modules/admin/registers/pages/form/create";
 import AdminRegisterBusinessEditFormPage from "@/modules/admin/registers/pages/form/[id]";
 import DashboardPage from "../modules/admin/dashboard/pages/index";
+
+import meetingRouter from "@/modules/meetings/router";
 
 export const buildRoutes = (
   isAuth: boolean,
@@ -60,6 +61,7 @@ export const buildRoutes = (
                       path: "registro-empresa/edit/:id",
                       element: <RegisterBusinessEditPage />,
                     },
+                    meetingRouter,
                   ],
                 }
               : {

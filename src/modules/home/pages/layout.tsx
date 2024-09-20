@@ -13,6 +13,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { Suspense } from "react";
 
 type Props = {
   center?: boolean;
@@ -40,6 +41,13 @@ const HomeLayout: React.FC<Props> = ({ center = true }) => {
             className="text-muted-foreground transition-colors hover:text-foreground"
           >
             Inicio
+          </Link>
+
+          <Link
+            to="/reuniones"
+            className="text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Reuniones
           </Link>
 
           {isAdmin && (
@@ -118,7 +126,9 @@ const HomeLayout: React.FC<Props> = ({ center = true }) => {
           center && "grid place-items-center",
         ])}
       >
-        <Outlet />
+        <Suspense fallback={<h1>LOADING...</h1>}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   );
