@@ -25,31 +25,29 @@ export function ContentLayout({
 }: ContentLayoutProps) {
   const hasBreadcrumb = breadcrumbItems?.length;
   return (
-    <div>
-      <div
-        className={cn([
-          "pb-8 px-4 sm:px-8",
-          hasBreadcrumb && " pt-8",
-          classNameContainer,
-          !fullWidth && "container",
-        ])}
-        style={style}
-      >
-        {breadcrumbItems && <BreadCrumb items={breadcrumbItems} />}
+    <div
+      className={cn([
+        "pb-8 px-4 sm:px-8",
+        hasBreadcrumb && " pt-8",
+        classNameContainer,
+        !fullWidth && "container",
+      ])}
+      style={style}
+    >
+      {breadcrumbItems && <BreadCrumb items={breadcrumbItems} />}
 
-        {!filled ? (
-          <main
-            className={cn([
-              "p-8 mt-8 rounded-lg border bg-card text-card-foreground shadow-sm h-full",
-              className,
-            ])}
-          >
-            {children}
-          </main>
-        ) : (
-          <main className={cn([className])}>{children}</main>
-        )}
-      </div>
+      {!filled ? (
+        <main
+          className={cn([
+            "p-8 mt-8 rounded-lg border bg-card text-card-foreground shadow-sm h-full",
+            className,
+          ])}
+        >
+          {children}
+        </main>
+      ) : (
+        <main className={cn([className])}>{children}</main>
+      )}
     </div>
   );
 }
