@@ -21,6 +21,7 @@ type Actions = {
   signIn: (data: UserAuth) => void;
   signOut: () => void;
   setStatus: (status: StatusType) => void;
+  getIsAdmin: () => boolean;
 };
 
 const initialStore: State = {
@@ -28,7 +29,7 @@ const initialStore: State = {
   user: {} as UserAuth,
 };
 
-const storeData: StateCreator<State & Actions> = (set) => ({
+const storeData: StateCreator<State & Actions> = (set, get, state) => ({
   ...initialStore,
   setToken: (token) => set((state) => ({ ...state, token })),
   setUser: (user) => set((state) => ({ ...state, user })),
@@ -52,6 +53,7 @@ const storeData: StateCreator<State & Actions> = (set) => ({
     }));
   },
   setStatus: (status) => set((state) => ({ ...state, status })),
+  getIsAdmin: () => !!state.getState().user.profile?.rol,
 });
 
 export const useAuthStore = create(
