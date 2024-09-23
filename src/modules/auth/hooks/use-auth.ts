@@ -90,14 +90,12 @@ export const useAuth = () => {
 
   const onRefresh = async (data: User) => {
     try {
-      console.log("🚀 ~ onRefresh ~ email:", data);
       const emailProvider = data.providerData[0].email;
 
       if (!emailProvider) return onLogout();
 
       const { uid, email, displayName } = data;
       const profile = await authService.getProfileByIdUser(uid);
-      console.log("🚀 ~ onRefresh ~ profile:", profile);
 
       signIn({
         uid,
