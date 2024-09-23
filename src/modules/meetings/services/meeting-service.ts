@@ -16,6 +16,7 @@ import type { Meeting, MeetingWithoutId } from "../data/schema";
 import { FirebaseDB } from "@/firebase/config";
 import { sanitizeData } from "@/lib/sanitize-data";
 import type { FirebaseParamsQuery } from "@/modules/shared/types/firebase-params-query";
+import { transformFirebaseData } from "@/lib/transform-firebase-data";
 
 const FIREBASE_KEY = "Meetings";
 
@@ -45,7 +46,7 @@ const getAll = async (params?: FirebaseParamsQuery<Meeting>) => {
 
     const data = Promise.all(
       snapshot.docs.map(async (doc) => {
-        const data = doc.data() as Meeting;
+        const data = transformFirebaseData(doc.data()) as Meeting;
 
         //const resource = await resourceService.getById(data.idResource);
 
@@ -70,7 +71,7 @@ const getById = async (id: string) => {
 
   if (!snapshot.exists()) throw new Error("User not found");
 
-  const data = snapshot.data() as Meeting;
+  const data = transformFirebaseData(snapshot.data()) as Meeting;
 
   // const resource = await resourceService.getById(data.idResource);
 

@@ -13,6 +13,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { format } from "date-fns";
+import { es } from "date-fns/locale";
 
 const variantStatus = {
   Aprobado: "success",
@@ -20,7 +22,7 @@ const variantStatus = {
   Pendiente: "warning",
 };
 
-export const columns: ColumnDef<RegisterBusiness>[] = [
+export const columns: ColumnDef<Meeting>[] = [
   {
     id: "select",
     header: ({ table }) => (
@@ -51,14 +53,14 @@ export const columns: ColumnDef<RegisterBusiness>[] = [
     cell: ({ row }) => <CopyId row={row} />,
   },
   {
-    accessorKey: "nombreEmpresa",
+    accessorKey: "empresaSolicitante",
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Empresa" />
+      <DataTableColumnHeader column={column} title="Solicitante" />
     ),
     cell: ({ row }) => (
       <div className="flex space-x-2 max-w-xs">
         <span className="max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]">
-          {row.getValue("nombreEmpresa") || "N/A"}
+          {row.getValue("empresaSolicitante") || "N/A"}
         </span>
       </div>
     ),
@@ -67,20 +69,20 @@ export const columns: ColumnDef<RegisterBusiness>[] = [
     },
   },
   {
-    accessorKey: "nit",
+    accessorKey: "empresaObjetivo",
     // accessorFn: (row) => (row?.userHead ? row.userHead.name : "Sin Jefe"),
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Nit" />
+      <DataTableColumnHeader column={column} title="Objetivo" />
     ),
     cell: ({ row }) => (
       <div className="flex space-x-2">
         <span className="max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]">
-          {row.getValue("nit") || "N/A"}
+          {row.getValue("empresaObjetivo") || "N/A"}
         </span>
       </div>
     ),
   },
-  {
+  /*  {
     accessorKey: "nombreParticipante",
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Participante" />
@@ -95,8 +97,8 @@ export const columns: ColumnDef<RegisterBusiness>[] = [
     filterFn: (row, id, value) => {
       return value.includes(row.getValue(id));
     },
-  },
-  {
+  }, */
+  /*   {
     accessorKey: "cargoParticipante",
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Cargo" />
@@ -111,83 +113,25 @@ export const columns: ColumnDef<RegisterBusiness>[] = [
     filterFn: (row, id, value) => {
       return value.includes(row.getValue(id));
     },
-  },
+  }, */
   {
-    accessorKey: "modalidadParticipacion",
+    accessorKey: "fecha",
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Modalidad" />
+      <DataTableColumnHeader column={column} title="Fecha" />
     ),
     cell: ({ row }) => (
       <div className="flex space-x-2 max-w-xs">
         <span className="max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]">
-          {row.getValue("modalidadParticipacion") || "N/A"}
+          {/* @ts-ignore */}
+          {format(row.getValue("fecha"), "PP - HH:mm a", {
+            locale: es,
+          }) || "N/A"}
         </span>
       </div>
     ),
     filterFn: (row, id, value) => {
       return value.includes(row.getValue(id));
     },
-  },
-  {
-    accessorKey: "date",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Fecha Insc." />
-    ),
-    cell: ({ row }) => (
-      <div className="flex space-x-2 max-w-xs">
-        <span className="max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]">
-          {/* @ts-ignore */}
-          {row.getValue("date")?.toLocaleDateString() || "N/A"}
-        </span>
-      </div>
-    ),
-    filterFn: (row, id, value) => {
-      return value.includes(row.getValue(id));
-    },
-  },
-  {
-    accessorKey: "tipoUsuario",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Registrado Por" />
-    ),
-    cell: ({ row }) => (
-      <div className="flex space-x-2 max-w-xs">
-        <span className="max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]">
-          {/* @ts-ignore */}
-          {row.getValue("tipoUsuario") || "N/A"}
-        </span>
-      </div>
-    ),
-  },
-  {
-    accessorKey: "plan-select",
-    accessorFn: (row) => `${row.plan} - Bs. ${row.monto}`,
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Plan" />
-    ),
-    cell: ({ row }) => (
-      <>
-        <Tooltip>
-          <TooltipTrigger>
-            <div className="flex space-x-2 max-w-xs">
-              <span className="max-w-20 truncate font-medium ">
-                {/* @ts-ignore */}
-                {row.getValue("plan-select").split("-")[0] || "N/A"}
-              </span>
-              -
-              <span className="max-w-36 truncate font-medium ">
-                {/* @ts-ignore */}
-                {row.getValue("plan-select").split("-")[1] || "N/A"}
-              </span>
-            </div>
-          </TooltipTrigger>
-          <TooltipContent>
-            {" "}
-            {row.getValue("plan-select") || "N/A"}
-          </TooltipContent>
-        </Tooltip>
-      </>
-    ),
   },
   {
     accessorKey: "estado",
@@ -197,17 +141,15 @@ export const columns: ColumnDef<RegisterBusiness>[] = [
     ),
     cell: ({ row }) => (
       <div className="flex space-x-2 max-w-xs">
+        {/* @ts-ignore */}
         <Badge variant={variantStatus[row.getValue("estado") || "Pendiente"]}>
           {row.getValue("estado") || "N/A"}
         </Badge>
       </div>
     ),
-    filterFn: (row, id, value) => {
-      return value.includes(row.getValue(id));
-    },
   },
   {
-    accessorKey: "status",
+    accessorKey: "estado",
 
     header: ({ column }) => <DataTableColumnHeader column={column} title="" />,
     cell: ({ row }) => <CellStatus row={row} />,

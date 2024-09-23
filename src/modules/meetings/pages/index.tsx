@@ -4,6 +4,8 @@ import { Separator } from "@/components/ui/separator";
 import { Heading } from "@/components/ui/heading";
 import DatatableSkeleton from "@/modules/shared/components/datatable-skeleton";
 import { ContentLayout } from "@/modules/admin/components/content-layout";
+import { useMeetings } from "../hooks/use-meetings";
+import CalendarMode from "../components/calendar-mode";
 
 const breadcrumbItems = [
   {
@@ -12,14 +14,18 @@ const breadcrumbItems = [
   },
 ];
 
-export default function AdminRegisterBusinessPage() {
-  const data: any[] = [];
+export default function MeetingsPage() {
+  const meetingsQuery = useMeetings();
 
-  const isLoading = false;
+  const data = meetingsQuery.data || [];
+  const isLoading = meetingsQuery.isLoading;
+
+  if (isLoading) return <div>__CARGANDO__.</div>;
+  if (meetingsQuery.isError) return <div>Error...</div>;
 
   return (
     <ContentLayout
-      title="Registro Empresas"
+      title="Reuniones"
       breadcrumbItems={breadcrumbItems}
       className="w-full"
       classNameContainer="max-w-7xl"
@@ -27,8 +33,8 @@ export default function AdminRegisterBusinessPage() {
       <div className="flex flex-col gap-5 ">
         <div className="flex items-start justify-between">
           <Heading
-            title={`Inscripciones (${data.length})`}
-            description="Aquí puedes ver el listado de empresas inscritas para el evento. Tienes la opción de aprobar o rechazar la inscripcion según sea necesario."
+            title={`Reuniones (${data.length})`}
+            description="Aquí puedes ver el listado de reuniones de la rueda de negocios. Tienes la opción de aprobar o rechazar la inscripción según sea necesario."
           />
         </div>
         <Separator />
@@ -36,7 +42,8 @@ export default function AdminRegisterBusinessPage() {
         {isLoading ? (
           <DatatableSkeleton columns={columns} />
         ) : (
-          <DataTable data={data} columns={columns} />
+          /*  <DataTable data={data} columns={columns} /> */
+          <CalendarMode data={data} />
         )}
       </div>
     </ContentLayout>

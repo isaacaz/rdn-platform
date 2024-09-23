@@ -8,12 +8,12 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { useMemo, useState } from "react";
-import { RegisterBusiness } from "@/modules/register-business/data/schema";
+import { Meeting } from "@/modules/meetings/data/schema";
 import { DateRange } from "react-day-picker";
 import toast from "react-hot-toast";
 import { endOfDay, startOfDay } from "date-fns";
 import { Link } from "react-router-dom";
-import { CAN } from "@/lib/utils";
+import { CAN } from "@/lib/can";
 import { links } from "../../data/data";
 
 interface DataTableViewOptionsProps<TData> {
@@ -23,7 +23,7 @@ interface DataTableViewOptionsProps<TData> {
 export function DataTableToolbarOptions<TData>({
   table,
 }: DataTableViewOptionsProps<TData>) {
-  const data = table.options.data as RegisterBusiness[];
+  const data = table.options.data as Meeting[];
 
   return (
     <>
@@ -51,7 +51,7 @@ export function DataTableToolbarOptions<TData>({
 }
 
 type ExportOptionsProps = {
-  data: RegisterBusiness[];
+  data: Meeting[];
 };
 
 export const ExportOptions: React.FC<ExportOptionsProps> = ({ data }) => {
@@ -64,7 +64,7 @@ export const ExportOptions: React.FC<ExportOptionsProps> = ({ data }) => {
   const parsedData = useMemo(() => {
     return data
       .filter((values) => {
-        const date = values.date;
+        const date = values.fecha;
 
         if (!selectedDate?.from || !selectedDate?.to) return false;
 
@@ -75,12 +75,6 @@ export const ExportOptions: React.FC<ExportOptionsProps> = ({ data }) => {
       })
       .map((values) => {
         return {
-          Empresa: values.nombreEmpresa,
-          Nit: values.nit,
-          Email: values.emailEmpresa,
-          Representante: values.nombreRepresentante,
-          "Telefono Participante": values.telefonoParticipante,
-          "Fecha de Registro": values.date.toLocaleDateString(),
           "Estado de Registro": values.estado,
         };
       });

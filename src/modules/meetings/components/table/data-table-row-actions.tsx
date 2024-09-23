@@ -3,7 +3,7 @@ import type { Row } from "@tanstack/react-table";
 
 import { Link } from "react-router-dom";
 import { confirm } from "@/modules/shared/components/confirm";
-import { registerBusinessSchema } from "@/modules/register-business/data/schema";
+import { meetingSchema } from "@/modules/meetings/data/schema";
 
 import {
   Credenza,
@@ -16,9 +16,9 @@ import {
   CredenzaTitle,
   CredenzaTrigger,
 } from "@/components/ui/credenza";
-import { CardBusiness } from "@/modules/register-business/components/card-business";
+/* import { CardBusiness } from "@/modules/meetings/components/card-business"; */
 import { Eye } from "lucide-react";
-import { useRegisterBusinessDelete } from "@/modules/register-business/hooks/use-register-business-mutation";
+import { useMeetingDelete } from "@/modules/meetings/hooks/use-meeting-mutations";
 
 interface DataTableRowActionsProps<TData> {
   row: Row<TData>;
@@ -27,19 +27,17 @@ interface DataTableRowActionsProps<TData> {
 export function DataTableRowActions<TData>({
   row,
 }: DataTableRowActionsProps<TData>) {
-  const registerBusiness = registerBusinessSchema.parse(row.original);
+  const meeting = meetingSchema.parse(row.original);
 
-  const registerBusinessDeleteMutation = useRegisterBusinessDelete();
+  const meetingDeleteMutation = useMeetingDelete();
 
   const onDelete = async () => {
     if (
       await confirm({
-        description: `¿Estás seguro de eliminar el registro ${registerBusiness.nombreEmpresa}?`,
+        description: "¿Estás seguro de eliminar el registro?",
       })
     ) {
-      await registerBusinessDeleteMutation.mutateAsync(
-        registerBusiness.id || ""
-      );
+      await meetingDeleteMutation.mutateAsync(meeting.id || "");
     }
   };
 
@@ -53,9 +51,7 @@ export function DataTableRowActions<TData>({
           <CredenzaHeader>
             <CredenzaTitle>Informacion</CredenzaTitle>
           </CredenzaHeader>
-          <CredenzaBody className="h-[85vh] overflow-y-auto">
-            <CardBusiness register={registerBusiness} />
-          </CredenzaBody>
+          <CredenzaBody className="h-[85vh] overflow-y-auto">awd</CredenzaBody>
         </CredenzaContent>
       </Credenza>
     </>

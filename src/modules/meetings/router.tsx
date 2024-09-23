@@ -1,5 +1,6 @@
 import { lazy } from "react";
 import type { RouteObject } from "react-router-dom";
+import LayoutMeeting from "./pages/_layout";
 /* import DeparmentsPage from "./pages";
 import NewDepartmentPage from "./pages/new";
 import EditDepartmentPage from "./pages/edit"; */
@@ -11,6 +12,7 @@ const EditDepartmentPage = lazy(() => import("./pages/edit"));
 const router: RouteObject = {
   path: "reuniones",
   //  errorElement: <GeneralError />,
+  element: <LayoutMeeting />,
   children: [
     {
       path: "",

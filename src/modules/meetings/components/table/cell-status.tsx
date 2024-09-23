@@ -1,10 +1,7 @@
 import type { Row } from "@tanstack/react-table";
 import { Switch } from "@/components/ui/switch";
-import {
-  RegisterBusiness,
-  registerBusinessSchema,
-} from "@/modules/register-business/data/schema";
-import { useRegisterBusinessUpdate } from "@/modules/register-business/hooks/use-register-business-mutation";
+import { Meeting, meetingSchema } from "@/modules/meetings/data/schema";
+import { useMeetingUpdate } from "@/modules/meetings/hooks/use-meeting-mutations";
 import { Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,7 +12,7 @@ import {
 import { useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import toast from "react-hot-toast";
-import { CAN } from "@/lib/utils";
+import { CAN } from "@/lib/can";
 
 const DEFAULT_MESSAGE_REJECT =
   "Lamentablemente, no hemos recibido un comprobante de pago válido para su inscripción. Por favor, verifique que el pago haya sido realizado correctamente y reenvíe el comprobante. Si necesita ayuda, no dude en contactarnos.";
@@ -27,29 +24,43 @@ interface CellStatusProps<TData> {
 }
 
 export function CellStatus<TData>({ row }: CellStatusProps<TData>) {
-  const registerBusiness = registerBusinessSchema.parse(row.original);
-  const departmenUpdateMutation = useRegisterBusinessUpdate();
+  const meeting = meetingSchema.parse(row.original);
+  const departmenUpdateMutation = useMeetingUpdate();
 
-  const onUpdateStatus = (estado: RegisterBusiness["estado"]) => {
+  const onUpdateStatus = (estado: Meeting["estado"]) => {
     departmenUpdateMutation.mutate({
-      id: registerBusiness.id || "",
+      id: meeting.id || "",
       estado,
     });
   };
 
   const isSubmitting = departmenUpdateMutation.isPending;
 
-  const canApprove = CAN("APROBAR_INSCRIPCION");
-  const canReject = CAN("RECHAZAR_INSCRIPCION");
+  /*  const canApprove = CAN("APROBAR_INSCRIPCION");
+  const canReject = CAN("RECHAZAR_INSCRIPCION"); */
 
   return (
     <div className="flex">
-      {canApprove && (
+      <Button
+        variant={"ghost"}
+        size={"icon"}
+        onClick={() => onUpdateStatus("Aceptada")}
+        disabled={isSubmitting || meeting.estado === "Aceptada"}
+      >
+        <Check className="text-green-400" />
+      </Button>
+
+      <RejectOption
+        meeting={meeting}
+        departmenUpdateMutation={departmenUpdateMutation}
+        isSubmitting={isSubmitting}
+      />
+      {/*   {canApprove && (
         <Button
           variant={"ghost"}
           size={"icon"}
           onClick={() => onUpdateStatus("Aprobado")}
-          disabled={isSubmitting || registerBusiness.estado === "Aprobado"}
+          disabled={isSubmitting || meeting.estado === "Aprobado"}
         >
           <Check className="text-green-400" />
         </Button>
@@ -57,23 +68,23 @@ export function CellStatus<TData>({ row }: CellStatusProps<TData>) {
 
       {canReject && (
         <RejectOption
-          registerBusiness={registerBusiness}
+          meeting={meeting}
           departmenUpdateMutation={departmenUpdateMutation}
           isSubmitting={isSubmitting}
         />
-      )}
+      )} */}
     </div>
   );
 }
 
 type RejectOptionProps = {
-  registerBusiness: RegisterBusiness;
-  departmenUpdateMutation: ReturnType<typeof useRegisterBusinessUpdate>;
+  meeting: Meeting;
+  departmenUpdateMutation: ReturnType<typeof useMeetingUpdate>;
   isSubmitting: boolean;
 };
 
 export const RejectOption: React.FC<RejectOptionProps> = ({
-  registerBusiness,
+  meeting,
   departmenUpdateMutation,
   isSubmitting,
 }) => {
@@ -89,8 +100,8 @@ export const RejectOption: React.FC<RejectOptionProps> = ({
     }
 
     await departmenUpdateMutation.mutateAsync({
-      id: registerBusiness.id || "",
-      estado: "Rechazado",
+      id: meeting.id || "",
+      estado: "Rechazada",
       motivo: message,
     });
 
@@ -103,7 +114,7 @@ export const RejectOption: React.FC<RejectOptionProps> = ({
         <Button
           variant={"ghost"}
           size={"icon"}
-          disabled={registerBusiness.estado === "Rechazado"}
+          disabled={meeting.estado === "Rechazada"}
         >
           <X className="text-red-400" />
         </Button>
