@@ -13,14 +13,17 @@ import {
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import { Suspense } from "react";
+import React, { Suspense, useEffect } from "react";
+import { useRegisterBusinesss } from "@/modules/register-business/hooks/use-register-business";
+import Loader from "@/components/custom/loader";
+import { useAppStore } from "@/store/use-app-store";
 
 type Props = {
   center?: boolean;
 };
 
 const HomeLayout: React.FC<Props> = ({ center = true }) => {
-  const { onLogout, user } = useAuth();
+  const { user, onLogout } = useAuth();
 
   const isAdmin = !!user.profile?.rol;
 
@@ -127,11 +130,45 @@ const HomeLayout: React.FC<Props> = ({ center = true }) => {
         ])}
       >
         <Suspense fallback={<h1>LOADING...</h1>}>
-          <Outlet />
+          <LayoutData>
+            <Outlet />
+          </LayoutData>
         </Suspense>
       </main>
     </div>
   );
+};
+
+const LayoutData: React.FC<React.PropsWithChildren> = ({ children }) => {
+  const { user } = useAuth();
+  const { setCurrentInscription } = useAppStore();
+
+  const registeredBussinesQuery = useRegisterBusinesss({
+    where: [
+      {
+        field: "idUser",
+        operator: "==",
+        value: user.email,
+      },
+    ],
+  });
+
+  const data = registeredBussinesQuery.data || [];
+
+  useEffect(() => {
+    if (data) {
+      const activeRegister = data.find(
+        (register) => register.estado === "Aprobado"
+      );
+      if (activeRegister) setCurrentInscription(activeRegister);
+    }
+  }, [data]);
+
+  if (registeredBussinesQuery.isLoading) return <Loader />;
+  if (registeredBussinesQuery.isPending) return <Loader />;
+  if (registeredBussinesQuery.isError) return <h1>__ERROR_</h1>;
+
+  return <>{children}</>;
 };
 
 export default HomeLayout;
