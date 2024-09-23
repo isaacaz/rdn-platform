@@ -1,4 +1,3 @@
-import { useAuthStore } from "@/store/use-auth-store";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -24,7 +23,23 @@ export function formatBytes(
   }`;
 }
 
-export const CAN = (permission: string) => {
-  const permissions = useAuthStore.getState().user.profile?.can ?? [];
-  return permissions.includes(permission);
+export const generateScale = ({
+  name,
+  isOverlay = false,
+}: {
+  name: string;
+  isOverlay?: boolean;
+}) => {
+  const scale = Array.from({ length: 12 }, (_, i) => {
+    const id = i + 1;
+    if (isOverlay) {
+      return [[`a${id}`, `var(--${name}-a${id})`]];
+    }
+    return [
+      [id, `var(--${name}-${id})`],
+      [`a${id}`, `var(--${name}-a${id})`],
+    ];
+  }).flat();
+
+  return Object.fromEntries(scale);
 };
