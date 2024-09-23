@@ -15,7 +15,7 @@ import {
 import { useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import toast from "react-hot-toast";
-import { CAN } from "@/lib/utils";
+import { CAN } from "@/lib/can";
 
 const DEFAULT_MESSAGE_REJECT =
   "Lamentablemente, no hemos recibido un comprobante de pago válido para su inscripción. Por favor, verifique que el pago haya sido realizado correctamente y reenvíe el comprobante. Si necesita ayuda, no dude en contactarnos.";

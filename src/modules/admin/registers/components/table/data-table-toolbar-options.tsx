@@ -13,7 +13,7 @@ import { DateRange } from "react-day-picker";
 import toast from "react-hot-toast";
 import { endOfDay, startOfDay } from "date-fns";
 import { Link } from "react-router-dom";
-import { CAN } from "@/lib/utils";
+import { CAN } from "@/lib/can";
 
 interface DataTableViewOptionsProps<TData> {
   table: Table<TData>;
