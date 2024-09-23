@@ -23,7 +23,9 @@ import { transformFirebaseData } from "@/lib/transform-firebase-data";
 
 const FIREBASE_KEY = "RegisterBusiness";
 
-const getAll = async (params?: FirebaseParamsQuery<RegisterBusiness>) => {
+const getAll = async (
+  params?: FirebaseParamsQuery<RegisterBusiness>
+): Promise<RegisterBusiness[]> => {
   try {
     const dataRef = collection(FirebaseDB, FIREBASE_KEY);
     const queryFilters: any[] = [];
