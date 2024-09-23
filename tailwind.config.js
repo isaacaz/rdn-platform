@@ -1,4 +1,5 @@
 const { fontFamily } = require("tailwindcss/defaultTheme");
+const { generateScale } = require("./src/lib/utils");
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
@@ -14,6 +15,7 @@ module.exports = {
     },
     extend: {
       colors: {
+        gray: generateScale({ name: "slate" }),
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
