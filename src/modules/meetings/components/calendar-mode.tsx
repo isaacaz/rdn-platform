@@ -17,7 +17,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Edit, Ellipsis, PlusCircle, X } from "lucide-react";
+import { Edit, Ellipsis, MessageCircle, PlusCircle, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { variantStatus } from "../data/variant-status";
 import { Link } from "react-router-dom";
@@ -25,6 +25,11 @@ import { useMeetingUpdate } from "../hooks/use-meeting-mutations";
 import { EventCalendar } from "@/modules/admin/meetings/components/calendar-mode";
 import { useAppStore } from "@/store/use-app-store";
 import { links } from "../data/data";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 const locales = {
   es: es,
@@ -59,6 +64,17 @@ const EventAgenda = ({ event }: { event: EventCalendar }) => {
       <Badge variant={variantStatus[event.extentedProps.estado || "Pendiente"]}>
         {event.extentedProps.estado}
       </Badge>
+
+      {!!event.extentedProps.motivo && (
+        <Tooltip>
+          <TooltipTrigger>
+            <MessageCircle className="animate-pulse size-4" />
+          </TooltipTrigger>
+          <TooltipContent className="max-w-xs">
+            {event.extentedProps.motivo}
+          </TooltipContent>
+        </Tooltip>
+      )}
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
