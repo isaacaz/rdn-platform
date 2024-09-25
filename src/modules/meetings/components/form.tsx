@@ -41,7 +41,7 @@ import {
 } from "../hooks/use-meeting-mutations";
 import { AutosizeTextarea } from "@/components/ui/autosize-textarea";
 import { CalendarSelect } from "./calendar-select";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { addDays, format } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -87,9 +87,31 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({ initialData }) => {
   const business =
     businessQuery.data?.filter((e) => e.id !== currentInscription?.id) || [];
 
+  const getInitialTime = () => {
+    if (initialData) {
+      const date = initialData.fecha;
+      const hours = date.getHours().toString().padStart(2, "0");
+      const minutes = date.getMinutes().toString().padStart(2, "0");
+      console.log("🚀 ~ getInitialTime ~ hours:", {
+        hours,
+        minutes,
+      });
+      return `${hours}:${minutes}`;
+    }
+
+    return "10:00";
+  };
+  const getInitialDate = () => {
+    if (initialData) {
+      return initialData.fecha;
+    }
+
+    return null;
+  };
+
   const [isOpen, setIsOpen] = useState(false);
-  const [time, setTime] = useState<string>("10:00");
-  const [date, setDate] = useState<Date | null>(null);
+  const [time, setTime] = useState<string>(getInitialTime());
+  const [date, setDate] = useState<Date | null>(getInitialDate());
 
   const title = initialData ? "Editar reunión" : "Agendar reunión";
   const description = initialData
@@ -102,15 +124,13 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({ initialData }) => {
     ? initialData
     : ({
         empresaSolicitante: !isAdmin ? currentInscription?.nombreEmpresa : "",
-        idEmpresaSolicitante: "",
+        idEmpresaSolicitante: !isAdmin ? currentInscription?.id : "",
         isNotEmpresaSolicitanteEnLista: false,
         empresaObjetivo: "",
         idEmpresaObjetivo: "",
         isNotEmpresaObjetivoEnLista: false,
         fecha: addDays(new Date(), 1),
-        solicitadoPor: !isAdmin
-          ? currentInscription?.nombreEmpresa
-          : "ADMINISTRADOR",
+        solicitadoPor: !isAdmin ? "EMPRESA" : "ADMINISTRADOR",
         estado: "Pendiente",
         motivo: "",
         notas: "",
@@ -124,8 +144,6 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({ initialData }) => {
   });
 
   const onSubmit = async (data: Meeting) => {
-    console.log("🚀 ~ onSubmit ~ data:", data);
-
     if (initialData) {
       await meetingUpdateMutation.mutateAsync(data);
     } else {
@@ -135,8 +153,9 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({ initialData }) => {
     navigate("/reuniones");
   };
 
-  console.log(form.formState.errors);
-
+  /*   useEffect(() => {
+    
+  }, [form.watch("empresaSolicitante")]) */
   const CheckForm1 = () => {
     return (
       <FormField
@@ -521,6 +540,8 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({ initialData }) => {
                             Number.parseInt(hours),
                             Number.parseInt(minutes)
                           );
+
+                          console.log("🚀 ~ newDate:", newDate);
                           setDate(newDate);
                           field.onChange(newDate);
                         }
@@ -627,7 +648,9 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({ initialData }) => {
             )}
           />
 
-          <Button type="submit">Submit</Button>
+          <Button type="submit" className="w-full">
+            Guardar
+          </Button>
         </form>
       </Form>
     </>

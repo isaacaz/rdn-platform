@@ -15,12 +15,8 @@ import {
 } from "@/components/ui/tooltip";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-
-const variantStatus = {
-  Aprobado: "success",
-  Rechazado: "destructive",
-  Pendiente: "warning",
-};
+import { variantStatus } from "../../data/variant-status";
+import { MessageCircle } from "lucide-react";
 
 export const columns: ColumnDef<Meeting>[] = [
   {
@@ -148,16 +144,32 @@ export const columns: ColumnDef<Meeting>[] = [
       </div>
     ),
   },
-  {
-    accessorKey: "estado",
 
+  {
+    accessorKey: "motivo",
+    header: () => null,
+    cell: ({ row }) => (
+      <div className="flex space-x-2 max-w-xs">
+        {!!row.getValue("motivo") && (
+          <Tooltip>
+            <TooltipTrigger>
+              <MessageCircle className="animate-pulse" />
+            </TooltipTrigger>
+            <TooltipContent className="max-w-xs">
+              {row.getValue("motivo") || "N/A"}
+            </TooltipContent>
+          </Tooltip>
+        )}
+      </div>
+    ),
+  },
+  /* {
+    accessorKey: "estado-update",
+    accessorFn: (row) => row.estado,
     header: ({ column }) => <DataTableColumnHeader column={column} title="" />,
     cell: ({ row }) => <CellStatus row={row} />,
-    filterFn: (row, id, value) => {
-      return value.includes(row.getValue(id));
-    },
     enableSorting: false,
-  },
+  }, */
 
   {
     id: "actions",

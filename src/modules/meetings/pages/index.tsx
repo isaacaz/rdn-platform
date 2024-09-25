@@ -6,6 +6,10 @@ import DatatableSkeleton from "@/modules/shared/components/datatable-skeleton";
 import { ContentLayout } from "@/modules/admin/components/content-layout";
 import { useMeetings } from "../hooks/use-meetings";
 import CalendarMode from "../components/calendar-mode";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAppStore } from "@/store/use-app-store";
+import { Calendar, List } from "lucide-react";
+import Loader from "@/components/custom/loader";
 
 const breadcrumbItems = [
   {
@@ -15,20 +19,43 @@ const breadcrumbItems = [
 ];
 
 export default function MeetingsPage() {
-  const meetingsQuery = useMeetings();
+  const { currentInscription } = useAppStore();
 
-  const data = meetingsQuery.data || [];
-  const isLoading = meetingsQuery.isLoading;
+  const meetingsMeQuery = useMeetings({
+    where: [
+      {
+        field: "idEmpresaSolicitante",
+        operator: "==",
+        value: currentInscription?.id,
+      },
+    ],
+  });
 
-  if (isLoading) return <div>__CARGANDO__.</div>;
-  if (meetingsQuery.isError) return <div>Error...</div>;
+  const meetingsRequestQuery = useMeetings({
+    where: [
+      {
+        field: "idEmpresaObjetivo",
+        operator: "==",
+        value: currentInscription?.id,
+      },
+    ],
+  });
+
+  const data =
+    [...(meetingsMeQuery.data || []), ...(meetingsRequestQuery.data || [])] ||
+    [];
+  const isLoading = meetingsMeQuery.isLoading || meetingsRequestQuery.isLoading;
+  const isError = meetingsMeQuery.isError || meetingsRequestQuery.isError;
+
+  if (isLoading) return <Loader />;
+  if (isError) return <div>Error...</div>;
 
   return (
     <ContentLayout
       title="Reuniones"
       breadcrumbItems={breadcrumbItems}
-      className="w-full"
-      classNameContainer="max-w-7xl"
+      // className="w-full"
+      //  classNameContainer="max-w-7xl"
     >
       <div className="flex flex-col gap-5 ">
         <div className="flex items-start justify-between">
@@ -37,13 +64,30 @@ export default function MeetingsPage() {
             description="Aquí puedes ver el listado de reuniones de la rueda de negocios. Tienes la opción de aprobar o rechazar la inscripción según sea necesario."
           />
         </div>
+
         <Separator />
 
         {isLoading ? (
           <DatatableSkeleton columns={columns} />
         ) : (
-          /*  <DataTable data={data} columns={columns} /> */
-          <CalendarMode data={data} />
+          <>
+            <Tabs defaultValue="agenda" className="w-full">
+              <TabsList className="mb-4">
+                <TabsTrigger value="lista">
+                  <List className="size-4 mr-2" /> Lista
+                </TabsTrigger>
+                <TabsTrigger value="agenda">
+                  <Calendar className="size-4 mr-2" /> Agenda
+                </TabsTrigger>
+              </TabsList>
+              <TabsContent value="lista">
+                <DataTable data={data} columns={columns} />
+              </TabsContent>
+              <TabsContent value="agenda">
+                <CalendarMode data={data} />
+              </TabsContent>
+            </Tabs>
+          </>
         )}
       </div>
     </ContentLayout>

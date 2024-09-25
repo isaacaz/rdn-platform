@@ -9,7 +9,7 @@ export const useMeetings = (
   config?: ConfigQuery<Meeting[]>
 ) =>
   useQuery({
-    queryKey: ["meetings"],
+    queryKey: ["meetings", params],
     queryFn: () => meetingService.getAll(params),
     staleTime: 1000 * 60 * 60,
     ...config,

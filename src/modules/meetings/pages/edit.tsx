@@ -6,7 +6,7 @@ import { ContentLayout } from "@/modules/admin/components/content-layout";
 
 const breadcrumbItems = [
   {
-    title: "Departamentos",
+    title: "Reuniones",
     link: "/meetings",
   },
   {
