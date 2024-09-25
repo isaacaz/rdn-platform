@@ -19,6 +19,7 @@ import AdminRegisterBusinessEditFormPage from "@/modules/admin/registers/pages/f
 import DashboardPage from "../modules/admin/dashboard/pages/index";
 
 import meetingRouter from "@/modules/meetings/router";
+import meetingAdminRouter from "@/modules/admin/meetings/router";
 
 export const buildRoutes = (
   isAuth: boolean,
@@ -72,6 +73,7 @@ export const buildRoutes = (
                       path: "",
                       element: <DashboardPage />,
                     },
+                    // TODO: MIGRATE registros to /admin/registros
                     {
                       path: "registros",
                       element: (
@@ -94,8 +96,13 @@ export const buildRoutes = (
                         },
                       ],
                     },
+                    {
+                      path: "admin",
+                      children: [meetingAdminRouter],
+                    },
                   ],
                 },
+
             {
               element: <ProtectedRoute redirectTo="/auth/login" />,
               children: [

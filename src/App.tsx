@@ -41,7 +41,7 @@ const App = () => {
 
   return (
     <>
-      <TooltipProvider>
+      <TooltipProvider delayDuration={0}>
         <RouterProvider router={router} />
       </TooltipProvider>
 
