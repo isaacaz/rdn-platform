@@ -47,7 +47,7 @@ const HomeLayout: React.FC<Props> = ({ center = true }) => {
           </Link>
 
           <Link
-            to="/reuniones"
+            to={`${isAdmin ? "/admin" : ""}/reuniones`}
             className="text-muted-foreground transition-colors hover:text-foreground"
           >
             Reuniones
@@ -129,7 +129,7 @@ const HomeLayout: React.FC<Props> = ({ center = true }) => {
           center && "grid place-items-center",
         ])}
       >
-        <Suspense fallback={<h1>LOADING...</h1>}>
+        <Suspense fallback={<Loader fullScreen />}>
           <LayoutData>
             <Outlet />
           </LayoutData>
