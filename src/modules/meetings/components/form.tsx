@@ -59,6 +59,9 @@ import { DevTool } from "@hookform/devtools";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAuthStore } from "@/store/use-auth-store";
 import { useAppStore } from "@/store/use-app-store";
+import toast from "react-hot-toast";
+import { Badge } from "@/components/ui/badge";
+import { variantStatus } from "../data/variant-status";
 
 interface MeetingFormProps {
   initialData?: Meeting | MeetingWithoutId | null;
@@ -99,14 +102,14 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({ initialData }) => {
       return `${hours}:${minutes}`;
     }
 
-    return "10:00";
+    return "16:00";
   };
   const getInitialDate = () => {
     if (initialData) {
       return initialData.fecha;
     }
 
-    return null;
+    return new Date(2024, 9, 16);
   };
 
   const [isOpen, setIsOpen] = useState(false);
@@ -129,11 +132,12 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({ initialData }) => {
         empresaObjetivo: "",
         idEmpresaObjetivo: "",
         isNotEmpresaObjetivoEnLista: false,
-        fecha: addDays(new Date(), 1),
+        fecha: new Date(2024, 9, 16, 16, 0, 0),
         solicitadoPor: !isAdmin ? "EMPRESA" : "ADMINISTRADOR",
         estado: "Pendiente",
         motivo: "",
         notas: "",
+        turnoEmpresa: 1,
       } as const);
 
   const form = useForm<Meeting>({
@@ -144,8 +148,47 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({ initialData }) => {
   });
 
   const onSubmit = async (data: Meeting) => {
+    const [selectedHour, selectedMinute] = time.split(":").map(Number);
+
+    if (!date) {
+      toast.error("Selecciona una fecha valida.");
+      return;
+    }
+
+    if (date.getDate() === 16) {
+      if (
+        selectedHour < 16 ||
+        (selectedHour === 19 && selectedMinute > 0) ||
+        selectedHour > 19
+      ) {
+        form.setError("fecha", {
+          message: "La hora debe estar entre 16:00 y 19:00 el 16 de octubre.",
+        });
+
+        toast.error("La hora debe estar entre 16:00 y 19:00 el 16 de octubre.");
+        return;
+      }
+    }
+
+    if (date.getDate() === 17) {
+      if (
+        selectedHour < 8 ||
+        (selectedHour === 19 && selectedMinute > 0) ||
+        selectedHour > 19
+      ) {
+        form.setError("fecha", {
+          message: "La hora debe estar entre 08:00 y 19:00 el 17 de octubre.",
+        });
+        toast.error("La hora debe estar entre 08:00 y 19:00 el 17 de octubre.");
+        return;
+      }
+    }
+
     if (initialData) {
-      await meetingUpdateMutation.mutateAsync(data);
+      await meetingUpdateMutation.mutateAsync({
+        ...data,
+        estado: "Pendiente",
+      });
     } else {
       const id = await meetingCreateMutation.mutateAsync(data);
     }
@@ -157,75 +200,11 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({ initialData }) => {
     
   }, [form.watch("empresaSolicitante")]) */
   const CheckForm1 = () => {
-    return (
-      <FormField
-        control={form.control}
-        name="isNotEmpresaObjetivoEnLista"
-        render={({ field }) => (
-          <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-            <FormControl>
-              <Checkbox
-                checked={field.value}
-                onCheckedChange={(e) => {
-                  field.onChange(e);
-
-                  if (!e) {
-                    form.setValue("empresaObjetivo", "");
-                    setTimeout(() => {
-                      form.setFocus("idEmpresaObjetivo");
-                    }, 500);
-                  } else {
-                    form.setValue("idEmpresaObjetivo", "");
-                    setTimeout(() => {
-                      form.setFocus("empresaObjetivo");
-                    }, 500);
-                  }
-                }}
-              />
-            </FormControl>
-            <div className="space-y-1 leading-none">
-              <FormLabel>¿La empresa que busco no esta en la lista?</FormLabel>
-            </div>
-          </FormItem>
-        )}
-      />
-    );
+    return null;
   };
 
   const CheckForm2 = () => {
-    return (
-      <FormField
-        control={form.control}
-        name="isNotEmpresaSolicitanteEnLista"
-        render={({ field }) => (
-          <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-            <FormControl>
-              <Checkbox
-                checked={field.value}
-                onCheckedChange={(e) => {
-                  field.onChange(e);
-
-                  if (!e) {
-                    form.setValue("empresaSolicitante", "");
-                    setTimeout(() => {
-                      form.setFocus("idEmpresaSolicitante");
-                    }, 500);
-                  } else {
-                    form.setValue("idEmpresaSolicitante", "");
-                    setTimeout(() => {
-                      form.setFocus("empresaSolicitante");
-                    }, 500);
-                  }
-                }}
-              />
-            </FormControl>
-            <div className="space-y-1 leading-none">
-              <FormLabel>¿La empresa que busco no esta en la lista?</FormLabel>
-            </div>
-          </FormItem>
-        )}
-      />
-    );
+    return null;
   };
 
   return (
@@ -233,10 +212,18 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({ initialData }) => {
       <div className="flex items-center justify-between">
         <Heading title={title} description={description} />
       </div>
+
+      {!!initialData?.motivo && (
+        /* @ts-ignore */
+        <Badge
+          variant={variantStatus[initialData?.estado || "Pendiente"]}
+          className="w-full rounded-md p-4"
+        >
+          {initialData?.motivo}
+        </Badge>
+      )}
       <Separator />
-
       {/*   <DevTool control={form.control} placement="bottom-right" /> */}
-
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
           {isAdmin ? (
@@ -457,63 +444,30 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({ initialData }) => {
               render={({ field }) => (
                 <FormItem className="flex flex-col w-full">
                   <FormLabel>Fecha</FormLabel>
-                  <Popover open={isOpen} onOpenChange={setIsOpen}>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button
-                          variant={"outline"}
-                          className={cn(
-                            "w-full font-normal",
-                            !field.value && "text-muted-foreground"
-                          )}
-                        >
-                          {field.value ? (
-                            `${format(field.value, "PPP", {
-                              locale: es,
-                            })}, ${time}`
-                          ) : (
-                            <span>Selecciona una fecha</span>
-                          )}
-                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar
-                        mode="single"
-                        //     captionLayout="dropdown"
-                        selected={date || field.value}
-                        showOutsideDays
-                        onSelect={(selectedDate) => {
-                          //const [hours, minutes] = time?.split(":")!;
 
-                          const [hours, minutes] = time
-                            ? time.split(":")
-                            : ["00", "00"];
+                  <Select
+                    onValueChange={(e) => {
+                      let newDate = new Date(2024, 9, 16);
+                      if (e === "17") {
+                        newDate = new Date(2024, 9, 17);
+                      }
 
-                          selectedDate?.setHours(
-                            Number.parseInt(hours),
-                            Number.parseInt(minutes)
-                          );
+                      field.onChange(newDate);
+                      setDate(newDate);
+                    }}
+                    defaultValue={getInitialDate().getDate().toString()}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecciona el día de la reunión" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="16">16 de octubre del 2024</SelectItem>
+                      <SelectItem value="17">17 de octubre del 2024</SelectItem>
+                    </SelectContent>
+                  </Select>
 
-                          if (selectedDate) {
-                            setDate(selectedDate);
-                          }
-
-                          field.onChange(selectedDate);
-                        }}
-                        lang="es"
-                        onDayClick={() => setIsOpen(false)}
-                        fromYear={2024}
-                        toYear={new Date().getFullYear() + 1}
-                        disabled={(date) =>
-                          Number(date) < Date.now() - 1000 * 60 * 60 * 24 ||
-                          Number(date) >
-                            Date.now() + 1000 * 60 * 60 * 24 * 30 * 3
-                        }
-                      />
-                    </PopoverContent>
-                  </Popover>
                   <FormDescription>
                     Selecciona una fecha y una hora
                   </FormDescription>
@@ -541,7 +495,6 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({ initialData }) => {
                             Number.parseInt(minutes)
                           );
 
-                          console.log("🚀 ~ newDate:", newDate);
                           setDate(newDate);
                           field.onChange(newDate);
                         }
@@ -552,24 +505,53 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({ initialData }) => {
                       </SelectTrigger>
                       <SelectContent>
                         <ScrollArea className="h-[15rem]">
-                          {Array.from({ length: 96 }).map((_, i) => {
-                            const hour = Math.floor(i / 4)
-                              .toString()
-                              .padStart(2, "0");
-                            const minute = ((i % 4) * 15)
-                              .toString()
-                              .padStart(2, "0");
-                            return (
-                              <SelectItem key={i} value={`${hour}:${minute}`}>
-                                {hour}:{minute} {i < 48 ? "AM" : "PM"}
+                          {date &&
+                            (date.getDate() === 16 ? (
+                              Array.from({ length: 13 }).map((_, i) => {
+                                const hour = 16 + Math.floor(i / 4);
+                                const minute = (i % 4) * 15;
+                                return (
+                                  <SelectItem
+                                    key={i}
+                                    value={`${hour
+                                      .toString()
+                                      .padStart(2, "0")}:${minute
+                                      .toString()
+                                      .padStart(2, "0")}`}
+                                  >
+                                    {hour.toString().padStart(2, "0")}:
+                                    {minute.toString().padStart(2, "0")}
+                                  </SelectItem>
+                                );
+                              })
+                            ) : date.getDate() === 17 ? (
+                              Array.from({ length: 45 }).map((_, i) => {
+                                const hour = Math.floor(i / 4) + 8;
+                                const minute = (i % 4) * 15;
+                                return (
+                                  <SelectItem
+                                    key={i}
+                                    value={`${hour
+                                      .toString()
+                                      .padStart(2, "0")}:${minute
+                                      .toString()
+                                      .padStart(2, "0")}`}
+                                  >
+                                    {hour.toString().padStart(2, "0")}:
+                                    {minute.toString().padStart(2, "0")}
+                                  </SelectItem>
+                                );
+                              })
+                            ) : (
+                              <SelectItem value="">
+                                Sin horarios disponibles
                               </SelectItem>
-                            );
-                          })}
+                            ))}
                         </ScrollArea>
                       </SelectContent>
                     </Select>
                   </FormControl>
-                  <FormMessage />
+                  {/*  <FormMessage /> */}
                 </FormItem>
               )}
             />
@@ -638,7 +620,7 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({ initialData }) => {
             name="notas"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Notas Adicionales</FormLabel>
+                <FormLabel>Nota Adicional (Opcional)</FormLabel>
                 <FormControl>
                   <Textarea placeholder="" {...field} />
                 </FormControl>
@@ -649,7 +631,7 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({ initialData }) => {
           />
 
           <Button type="submit" className="w-full">
-            Guardar
+            Solicitar
           </Button>
         </form>
       </Form>

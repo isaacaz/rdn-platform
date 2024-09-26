@@ -17,6 +17,7 @@ import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { variantStatus } from "../../data/variant-status";
 import { MessageCircle } from "lucide-react";
+import { useAppStore } from "@/store/use-app-store";
 
 export const columns: ColumnDef<Meeting>[] = [
   {
@@ -47,6 +48,11 @@ export const columns: ColumnDef<Meeting>[] = [
     accessorKey: "id",
     header: ({ column }) => <DataTableColumnHeader column={column} title="#" />,
     cell: ({ row }) => <CopyId row={row} />,
+  },
+  {
+    accessorKey: "idEmpresaObjetivo",
+    header: () => null,
+    cell: () => null,
   },
   {
     accessorKey: "empresaSolicitante",
@@ -131,7 +137,6 @@ export const columns: ColumnDef<Meeting>[] = [
   },
   {
     accessorKey: "estado",
-
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Estado" />
     ),
@@ -150,26 +155,33 @@ export const columns: ColumnDef<Meeting>[] = [
     header: () => null,
     cell: ({ row }) => (
       <div className="flex space-x-2 max-w-xs">
-        {!!row.getValue("motivo") && (
-          <Tooltip>
-            <TooltipTrigger>
-              <MessageCircle className="animate-pulse" />
-            </TooltipTrigger>
-            <TooltipContent className="max-w-xs">
-              {row.getValue("motivo") || "N/A"}
-            </TooltipContent>
-          </Tooltip>
-        )}
+        {!!row.getValue("motivo") &&
+          !["Pendiente", "Aceptada"].includes(row.getValue("estado")) && (
+            <Tooltip>
+              <TooltipTrigger>
+                <MessageCircle className="animate-pulse" />
+              </TooltipTrigger>
+              <TooltipContent className="max-w-xs">
+                {row.getValue("motivo") || "N/A"}
+              </TooltipContent>
+            </Tooltip>
+          )}
       </div>
     ),
   },
-  /* {
-    accessorKey: "estado-update",
-    accessorFn: (row) => row.estado,
+  {
+    id: "status-update",
     header: ({ column }) => <DataTableColumnHeader column={column} title="" />,
-    cell: ({ row }) => <CellStatus row={row} />,
+    cell: ({ row }) => (
+      <>
+        {row.getValue("idEmpresaObjetivo") ===
+          useAppStore.getState().currentInscription?.id && (
+          <CellStatus row={row} />
+        )}
+      </>
+    ),
     enableSorting: false,
-  }, */
+  },
 
   {
     id: "actions",

@@ -2,7 +2,7 @@ import type { Row } from "@tanstack/react-table";
 import { Switch } from "@/components/ui/switch";
 import { Meeting, meetingSchema } from "@/modules/meetings/data/schema";
 import { useMeetingUpdate } from "@/modules/meetings/hooks/use-meeting-mutations";
-import { Check, X } from "lucide-react";
+import { Check, Info, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -13,11 +13,15 @@ import { useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import toast from "react-hot-toast";
 import { CAN } from "@/lib/can";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { confirm } from "@/modules/shared/components/confirm";
 
 const DEFAULT_MESSAGE_REJECT =
-  "Lamentablemente, no hemos recibido un comprobante de pago válido para su inscripción. Por favor, verifique que el pago haya sido realizado correctamente y reenvíe el comprobante. Si necesita ayuda, no dude en contactarnos.";
-const DEFAULT_MESSAGE_GRAL =
-  "La información proporcionada no es válida. Por favor, revise los datos ingresados y asegúrese de que sean correctos. Si necesita asistencia, póngase en contacto con nosotros para resolver cualquier duda.";
+  "No podemos reunirnos a la hora solicitada. ¿Podríamos cambiarlo a las HORA:MINUTOS? Quedo atento.";
 
 interface CellStatusProps<TData> {
   row: Row<TData>;
@@ -36,18 +40,24 @@ export function CellStatus<TData>({ row }: CellStatusProps<TData>) {
 
   const isSubmitting = departmenUpdateMutation.isPending;
 
-  /*  const canApprove = CAN("APROBAR_INSCRIPCION");
-  const canReject = CAN("RECHAZAR_INSCRIPCION"); */
-
   return (
     <div className="flex">
       <Button
         variant={"ghost"}
         size={"icon"}
-        onClick={() => onUpdateStatus("Aceptada")}
+        onClick={async () => {
+          if (
+            await confirm({
+              title: "¿Estás seguro?",
+              description: "¿Estás seguro de que quieres aprobar esta reunión?",
+            })
+          ) {
+            onUpdateStatus("Aceptada");
+          }
+        }}
         disabled={isSubmitting || meeting.estado === "Aceptada"}
       >
-        <Check className="text-green-400" />
+        <Check className="text-green-400 size-5" />
       </Button>
 
       <RejectOption
@@ -55,6 +65,19 @@ export function CellStatus<TData>({ row }: CellStatusProps<TData>) {
         departmenUpdateMutation={departmenUpdateMutation}
         isSubmitting={isSubmitting}
       />
+
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button variant={"ghost"} size={"icon"}>
+            <Info className="size-4" />
+          </Button>
+        </TooltipTrigger>
+
+        <TooltipContent className="max-w-xs">
+          Puedes aprobar la reunion o rechazarla indicando el motivo siempre y
+          cuando no este aprobada.
+        </TooltipContent>
+      </Tooltip>
       {/*   {canApprove && (
         <Button
           variant={"ghost"}
@@ -101,7 +124,7 @@ export const RejectOption: React.FC<RejectOptionProps> = ({
 
     await departmenUpdateMutation.mutateAsync({
       id: meeting.id || "",
-      estado: "Rechazada",
+      estado: "Cancelada",
       motivo: message,
     });
 
@@ -114,9 +137,11 @@ export const RejectOption: React.FC<RejectOptionProps> = ({
         <Button
           variant={"ghost"}
           size={"icon"}
-          disabled={meeting.estado === "Rechazada"}
+          disabled={
+            isSubmitting || ["Aceptada", "Eliminada"].includes(meeting.estado)
+          }
         >
-          <X className="text-red-400" />
+          <X className="text-red-400 size-5" />
         </Button>
       </PopoverTrigger>
 

@@ -11,10 +11,17 @@ import { useMemo, useState } from "react";
 import { Meeting } from "@/modules/meetings/data/schema";
 import { DateRange } from "react-day-picker";
 import toast from "react-hot-toast";
-import { endOfDay, startOfDay } from "date-fns";
+import {
+  endOfDay,
+  endOfMonth,
+  format,
+  startOfDay,
+  startOfMonth,
+} from "date-fns";
 import { Link } from "react-router-dom";
 import { CAN } from "@/lib/can";
 import { links } from "../../data/data";
+import { es } from "date-fns/locale";
 
 interface DataTableViewOptionsProps<TData> {
   table: Table<TData>;
@@ -57,14 +64,17 @@ type ExportOptionsProps = {
 export const ExportOptions: React.FC<ExportOptionsProps> = ({ data }) => {
   const [open, setOpen] = useState(false);
   const [selectedDate, setselectedDate] = useState<DateRange>({
-    from: startOfDay(new Date()),
-    to: endOfDay(new Date()),
+    // month october 2024
+    from: startOfMonth(new Date(2024, 9)),
+    to: endOfMonth(new Date(2024, 9)),
   });
 
-  const parsedData = useMemo(() => {
-    return data
+  const onExport = async () => {
+    const parsedData = data
       .filter((values) => {
         const date = values.fecha;
+
+        if (values.estado === "Eliminada") return false;
 
         if (!selectedDate?.from || !selectedDate?.to) return false;
 
@@ -75,12 +85,16 @@ export const ExportOptions: React.FC<ExportOptionsProps> = ({ data }) => {
       })
       .map((values) => {
         return {
+          "Empresa Obj.": values.empresaObjetivo,
+          "Empresa Sol.": values.empresaSolicitante,
+          Fecha: format(values.fecha, "PPP hh:mm a", {
+            locale: es,
+          }),
           "Estado de Registro": values.estado,
         };
       });
-  }, [selectedDate]);
+    console.log("🚀 ~ onExport ~ parsedData:", parsedData);
 
-  const onExport = async () => {
     if (!parsedData.length) {
       toast.error("No hay datos para exportar");
       return;
@@ -100,7 +114,7 @@ export const ExportOptions: React.FC<ExportOptionsProps> = ({ data }) => {
       worksheet,
       [
         [
-          `Inscripciones de Empresas - ${selectedDate?.from?.toLocaleDateString()} - ${selectedDate?.to?.toLocaleDateString()}`,
+          `Reuniones de Empresas - ${selectedDate?.from?.toLocaleDateString()} - ${selectedDate?.to?.toLocaleDateString()}`,
         ],
       ],
       { origin: "A1" }
@@ -123,7 +137,7 @@ export const ExportOptions: React.FC<ExportOptionsProps> = ({ data }) => {
     XLSX.utils.book_append_sheet(workbook, worksheet, "Datos");
 
     const timestamp = new Date().toISOString().replace(/[-:.]/g, "");
-    const filename = `Reporte_${timestamp}.xlsx`;
+    const filename = `Reporte_Reuniones_${timestamp}.xlsx`;
 
     XLSX.writeFile(workbook, filename, { compression: true });
 
@@ -155,8 +169,8 @@ export const ExportOptions: React.FC<ExportOptionsProps> = ({ data }) => {
             onUpdate={(values) => {
               setselectedDate(values.range);
             }}
-            // initialDateFrom={field.value.start}
-            //  initialDateTo={field.value.end}
+            initialDateFrom={selectedDate.from}
+            initialDateTo={selectedDate.to}
             align="center"
             locale="es-Es"
             showCompare={false}

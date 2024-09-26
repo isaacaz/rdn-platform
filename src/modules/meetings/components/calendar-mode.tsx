@@ -30,6 +30,9 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { confirm } from "@/modules/shared/components/confirm";
+import { CellStatus } from "./table/cell-status";
+import { ExportOptions } from "./table/data-table-toolbar-options";
 
 const locales = {
   es: es,
@@ -50,7 +53,9 @@ const EventAgenda = ({ event }: { event: EventCalendar }) => {
   const updateMeetingMutation = useMeetingUpdate();
   const { currentInscription } = useAppStore();
 
-  const isEditable = event.extentedProps.estado === "Pendiente";
+  const isEditable = !["Aceptada", "Eliminada"].includes(
+    event.extentedProps.estado
+  );
 
   return (
     <span className="flex flex-wrap items-center gap-2">
@@ -65,15 +70,25 @@ const EventAgenda = ({ event }: { event: EventCalendar }) => {
         {event.extentedProps.estado}
       </Badge>
 
-      {!!event.extentedProps.motivo && (
-        <Tooltip>
-          <TooltipTrigger>
-            <MessageCircle className="animate-pulse size-4" />
-          </TooltipTrigger>
-          <TooltipContent className="max-w-xs">
-            {event.extentedProps.motivo}
-          </TooltipContent>
-        </Tooltip>
+      {!!event.extentedProps.motivo &&
+        !["Pendiente", "Aceptada"].includes(event.extentedProps.estado) && (
+          <Tooltip>
+            <TooltipTrigger>
+              <MessageCircle className="animate-pulse size-4" />
+            </TooltipTrigger>
+            <TooltipContent className="max-w-xs">
+              {event.extentedProps.motivo}
+            </TooltipContent>
+          </Tooltip>
+        )}
+
+      {event.extentedProps.idEmpresaObjetivo === currentInscription?.id && (
+        <CellStatus
+          //@ts-ignore
+          row={{
+            original: event.extentedProps,
+          }}
+        />
       )}
 
       <DropdownMenu>
@@ -101,15 +116,22 @@ const EventAgenda = ({ event }: { event: EventCalendar }) => {
 
             {isEditable && (
               <DropdownMenuItem
-                onClick={() => {
-                  updateMeetingMutation.mutate({
-                    id: event.extentedProps.id,
-                    estado: "Cancelada",
-                  });
+                onClick={async () => {
+                  if (
+                    await confirm({
+                      title: "Eliminar reunión",
+                      description: "¿Estás seguro de eliminar esta reunión?",
+                    })
+                  ) {
+                    updateMeetingMutation.mutate({
+                      id: event.extentedProps.id,
+                      estado: "Eliminada",
+                    });
+                  }
                 }}
               >
                 <X className="mr-2 h-4 w-4" />
-                <span>Cancelar</span>
+                <span>Eliminar</span>
               </DropdownMenuItem>
             )}
           </DropdownMenuGroup>
@@ -131,6 +153,7 @@ const CalendarMode: React.FC<React.PropsWithChildren<Props>> = ({ data }) => {
     setView(newView);
   };
 
+  //@ts-ignore
   const events: EventCalendar[] = data.map((meeting) => {
     return {
       title: meeting.empresaObjetivo,
@@ -142,12 +165,16 @@ const CalendarMode: React.FC<React.PropsWithChildren<Props>> = ({ data }) => {
 
   return (
     <>
-      <Link to={links.create} className="float-end mb-4">
-        <Button size="sm" className="h-8 gap-1">
-          <PlusCircle className="h-3.5 w-3.5" />
-          <span className=" sm:whitespace-nowrap">Nuevo</span>
-        </Button>
-      </Link>
+      <div className="float-end mb-4 flex gap-4">
+        <ExportOptions data={data} />
+
+        <Link to={links.create}>
+          <Button size="sm" className="h-8 gap-1">
+            <PlusCircle className="h-3.5 w-3.5" />
+            <span className=" sm:whitespace-nowrap">Nuevo</span>
+          </Button>
+        </Link>
+      </div>
 
       <ShadcnBigCalendar
         //   localizer={localizer}
