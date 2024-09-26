@@ -11,7 +11,7 @@ export const useMeetings = (
   useQuery({
     queryKey: ["meetings", params],
     queryFn: () => meetingService.getAll(params),
-    staleTime: 1000 * 60 * 60,
+    // staleTime: 1000 * 60 * 60,
     ...config,
   });
 
@@ -19,5 +19,5 @@ export const useMeeting = (id: string) =>
   useQuery({
     queryKey: ["meetings", id],
     queryFn: () => meetingService.getById(id),
-    staleTime: 1000 * 60 * 60,
+    //staleTime: 1000 * 60 * 60,
   });

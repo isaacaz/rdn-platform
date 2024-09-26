@@ -82,8 +82,57 @@ const getById = async (id: string) => {
   } as Meeting;
 };
 
+const existMeetingApproveBetweenBussiness = async (
+  data: MeetingWithoutId,
+  reverse = false
+) => {
+  try {
+    const dataRef = collection(FirebaseDB, FIREBASE_KEY);
+    const queryFilters: any[] = [];
+
+    queryFilters.push(
+      where(
+        "idEmpresaObjetivo",
+        "==",
+        reverse ? data.idEmpresaSolicitante : data.idEmpresaObjetivo
+      ),
+      where(
+        "idEmpresaSolicitante",
+        "==",
+        reverse ? data.idEmpresaObjetivo : data.idEmpresaSolicitante
+      ),
+      where("estado", "==", "Aceptada")
+    );
+
+    const finalQuery = query(dataRef, ...queryFilters);
+
+    const snapshot = await getDocs(finalQuery);
+
+    return snapshot.docs.length > 0;
+  } catch (e: any) {
+    console.log(
+      "🚀 ~ existsMeetingEmpresaObjectivoYSolicitanteApprove ~ e:",
+      e
+    );
+    throw e;
+  }
+};
+
 const create = async (data: MeetingWithoutId) => {
   try {
+    if (
+      (await existMeetingApproveBetweenBussiness(data)) ||
+      (await existMeetingApproveBetweenBussiness(data, true))
+    ) {
+      const error = new Error(
+        "Ya existe una reunión aprobada entre las empresas"
+      );
+      //@ts-expect-error code is not in the Error type
+      error.code = "meeting/exist-approve-between-bussiness";
+
+      throw error;
+    }
+
     const document = await addDoc(
       collection(FirebaseDB, FIREBASE_KEY),
       sanitizeData(data)

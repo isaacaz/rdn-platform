@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { Meeting, MeetingWithoutId } from "../data/schema";
 import meetingService from "../services/meeting-service";
 import type { UpdateDocument } from "@/modules/shared/types/update-document";
+import { getError } from "@/lib/get-error";
 
 export const useMeetingCreate = () => {
   const client = useQueryClient();
@@ -11,7 +12,7 @@ export const useMeetingCreate = () => {
     mutationFn: (data: MeetingWithoutId) =>
       toast.promise(meetingService.create(data), {
         loading: "Creando reunion...",
-        error: "Error",
+        error: (e) => getError(e).msg,
         success: "Anuncio creada exitosamente",
       }),
     onSuccess: () => {
@@ -20,7 +21,6 @@ export const useMeetingCreate = () => {
       });
     },
     onError: (error: any) => {
-      console.log(error);
       return error;
     },
   });

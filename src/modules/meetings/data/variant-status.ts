@@ -1,6 +1,6 @@
 export const variantStatus = {
   Aceptada: "success",
-  Rechazada: "destructive",
+  Eliminada: "secondary",
   Pendiente: "warning",
-  Cancelada: "secondary",
+  Cancelada: "destructive",
 };

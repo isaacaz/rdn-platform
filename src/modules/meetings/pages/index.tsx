@@ -42,8 +42,19 @@ export default function MeetingsPage() {
   });
 
   const data =
-    [...(meetingsMeQuery.data || []), ...(meetingsRequestQuery.data || [])] ||
-    [];
+    [
+      ...(meetingsMeQuery.data || []),
+      ...(meetingsRequestQuery.data || []),
+    ].filter((x) => {
+      if (
+        x.idEmpresaObjetivo === currentInscription?.id &&
+        x.estado === "Eliminada"
+      ) {
+        return false;
+      }
+
+      return true;
+    }) || [];
   const isLoading = meetingsMeQuery.isLoading || meetingsRequestQuery.isLoading;
   const isError = meetingsMeQuery.isError || meetingsRequestQuery.isError;
 
