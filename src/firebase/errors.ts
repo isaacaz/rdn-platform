@@ -145,6 +145,8 @@ export const customErrors: { [key: string]: string } = {
     "Ya existe una cuenta con el mismo correo electrónico. Intenta iniciar sesión con tu correo y contraseña o contacta con soporte.",
   "auth/email-already-in-use":
     "El correo electrónico ya está en uso por otro usuario.",
+  "meeting/exist-approve-between-bussiness":
+    "Ya existe una reunión aprobada entre ambas empresas",
 };
 
 export const firebaseErrors = {
