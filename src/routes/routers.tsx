@@ -62,7 +62,6 @@ export const buildRoutes = (
                       path: "registro-empresa/edit/:id",
                       element: <RegisterBusinessEditPage />,
                     },
-                    meetingRouter,
                   ],
                 }
               : {
@@ -102,7 +101,17 @@ export const buildRoutes = (
                     },
                   ],
                 },
-
+            !isAdmin
+              ? {
+                  path: "",
+                  element: isAuth ? (
+                    <HomeLayout center={false} />
+                  ) : (
+                    <PlanesPage />
+                  ),
+                  children: [meetingRouter],
+                }
+              : {},
             {
               element: <ProtectedRoute redirectTo="/auth/login" />,
               children: [
