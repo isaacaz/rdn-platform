@@ -45,16 +45,7 @@ export default function MeetingsPage() {
     [
       ...(meetingsMeQuery.data || []),
       ...(meetingsRequestQuery.data || []),
-    ].filter((x) => {
-      if (
-        x.idEmpresaObjetivo === currentInscription?.id &&
-        x.estado === "Eliminada"
-      ) {
-        return false;
-      }
-
-      return true;
-    }) || [];
+    ].filter((x) => x.estado !== "Eliminada") || [];
   const isLoading = meetingsMeQuery.isLoading || meetingsRequestQuery.isLoading;
   const isError = meetingsMeQuery.isError || meetingsRequestQuery.isError;
 

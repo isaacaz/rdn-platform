@@ -129,22 +129,6 @@ export const columns: ColumnDef<Meeting>[] = [
     },
   },
   {
-    accessorKey: "solicitadoPor",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Solicitado Por" />
-    ),
-    cell: ({ row }) => (
-      <div className="flex space-x-2 max-w-xs">
-        <span className="max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]">
-          {row.getValue("solicitadoPor") || "N/A"}
-        </span>
-      </div>
-    ),
-    filterFn: (row, id, value) => {
-      return value.includes(row.getValue(id));
-    },
-  },
-  {
     accessorKey: "estado",
 
     header: ({ column }) => (
@@ -159,14 +143,6 @@ export const columns: ColumnDef<Meeting>[] = [
       </div>
     ),
   },
-  {
-    accessorKey: "estado-update",
-    accessorFn: (row) => row.estado,
-    header: ({ column }) => <DataTableColumnHeader column={column} title="" />,
-    cell: ({ row }) => <CellStatus row={row} />,
-    enableSorting: false,
-  },
-
   {
     id: "actions",
     cell: ({ row }) => <DataTableRowActions row={row} />,

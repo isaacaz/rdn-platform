@@ -14,12 +14,17 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Edit, Ellipsis, X } from "lucide-react";
+import { Edit, Ellipsis, Notebook, X } from "lucide-react";
 import {
   useMeetingDelete,
   useMeetingUpdate,
 } from "@/modules/meetings/hooks/use-meeting-mutations";
 import { useAppStore } from "@/store/use-app-store";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 interface DataTableRowActionsProps<TData> {
   row: Row<TData>;
@@ -38,6 +43,18 @@ export function DataTableRowActions<TData>({
 
   return (
     <>
+      {!!meeting.notas && (
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant={"outline"} size="sm" className="ml-4">
+              <Notebook className="size-4 mr-2" /> Notas
+            </Button>
+          </PopoverTrigger>
+
+          <PopoverContent className="text-sm">{meeting.notas}</PopoverContent>
+        </Popover>
+      )}
+
       {currentInscription?.id === meeting.idEmpresaSolicitante && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

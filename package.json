@@ -5,6 +5,7 @@
   "scripts": {
     "build": "rsbuild build",
     "build:stage": "rsbuild build --env-mode stage",
+    "build:production": "rsbuild build --env-mode production",
     "check": "biome check --write",
     "dev": "rsbuild dev --open ",
     "format": "biome format --write",

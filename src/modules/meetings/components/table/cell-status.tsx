@@ -1,8 +1,7 @@
 import type { Row } from "@tanstack/react-table";
-import { Switch } from "@/components/ui/switch";
 import { Meeting, meetingSchema } from "@/modules/meetings/data/schema";
 import { useMeetingUpdate } from "@/modules/meetings/hooks/use-meeting-mutations";
-import { Check, Info, X } from "lucide-react";
+import { Check, Info, Notebook, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -12,16 +11,10 @@ import {
 import { useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import toast from "react-hot-toast";
-import { CAN } from "@/lib/can";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { confirm } from "@/modules/shared/components/confirm";
 
 const DEFAULT_MESSAGE_REJECT =
-  "No podemos reunirnos a la hora solicitada. ¿Podríamos cambiarlo a las HORA:MINUTOS? Quedo atento.";
+  "No podré asistir a la hora propuesta. ¿Podríamos reprogramar? Espero tu confirmación.";
 
 interface CellStatusProps<TData> {
   row: Row<TData>;
@@ -42,42 +35,48 @@ export function CellStatus<TData>({ row }: CellStatusProps<TData>) {
 
   return (
     <div className="flex">
-      <Button
-        variant={"ghost"}
-        size={"icon"}
-        onClick={async () => {
-          if (
-            await confirm({
-              title: "¿Estás seguro?",
-              description: "¿Estás seguro de que quieres aprobar esta reunión?",
-            })
-          ) {
-            onUpdateStatus("Aceptada");
-          }
-        }}
-        disabled={isSubmitting || meeting.estado === "Aceptada"}
-      >
-        <Check className="text-green-400 size-5" />
-      </Button>
-
-      <RejectOption
-        meeting={meeting}
-        departmenUpdateMutation={departmenUpdateMutation}
-        isSubmitting={isSubmitting}
-      />
-
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button variant={"ghost"} size={"icon"}>
-            <Info className="size-4" />
+      {meeting.estado === "Pendiente" && (
+        <>
+          <Button
+            variant={"ghost"}
+            size={"icon"}
+            onClick={async () => {
+              if (
+                await confirm({
+                  title: "¿Estás seguro?",
+                  description:
+                    "¿Estás seguro de que quieres aprobar esta reunión?",
+                })
+              ) {
+                onUpdateStatus("Aceptada");
+              }
+            }}
+            disabled={isSubmitting || meeting.estado !== "Pendiente"}
+          >
+            <Check className="text-green-400 size-5" />
           </Button>
-        </TooltipTrigger>
 
-        <TooltipContent className="max-w-xs">
-          Puedes aprobar la reunion o rechazarla indicando el motivo siempre y
-          cuando no este aprobada.
-        </TooltipContent>
-      </Tooltip>
+          <RejectOption
+            meeting={meeting}
+            departmenUpdateMutation={departmenUpdateMutation}
+            isSubmitting={isSubmitting}
+          />
+
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant={"ghost"} size={"icon"}>
+                <Info className="size-4" />
+              </Button>
+            </PopoverTrigger>
+
+            <PopoverContent className="max-w-xs">
+              Puedes aprobar la reunion o rechazarla indicando el motivo siempre
+              y cuando no este aprobada.
+            </PopoverContent>
+          </Popover>
+        </>
+      )}
+
       {/*   {canApprove && (
         <Button
           variant={"ghost"}
@@ -137,9 +136,7 @@ export const RejectOption: React.FC<RejectOptionProps> = ({
         <Button
           variant={"ghost"}
           size={"icon"}
-          disabled={
-            isSubmitting || ["Aceptada", "Eliminada"].includes(meeting.estado)
-          }
+          disabled={isSubmitting || meeting.estado !== "Pendiente"}
         >
           <X className="text-red-400 size-5" />
         </Button>

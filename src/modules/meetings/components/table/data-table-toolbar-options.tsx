@@ -90,7 +90,7 @@ export const ExportOptions: React.FC<ExportOptionsProps> = ({ data }) => {
           Fecha: format(values.fecha, "PPP hh:mm a", {
             locale: es,
           }),
-          "Estado de Registro": values.estado,
+          "Estado de Reunión": values.estado,
         };
       });
     console.log("🚀 ~ onExport ~ parsedData:", parsedData);

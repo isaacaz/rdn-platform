@@ -11,5 +11,3 @@ dist/
 .vscode/*
 !.vscode/extensions.json
 .idea
-.env
-.env.production

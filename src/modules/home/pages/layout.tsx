@@ -17,6 +17,12 @@ import React, { Suspense, useEffect } from "react";
 import { useRegisterBusinesss } from "@/modules/register-business/hooks/use-register-business";
 import Loader from "@/components/custom/loader";
 import { useAppStore } from "@/store/use-app-store";
+import { Icons } from "@/components/icons";
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+} from "@/components/ui/tooltip";
 
 type Props = {
   center?: boolean;
@@ -96,6 +102,13 @@ const HomeLayout: React.FC<Props> = ({ center = true }) => {
                   Inscripciones
                 </Link>
               )}
+
+              <Link
+                to={`${isAdmin ? "/admin" : ""}/reuniones`}
+                className="text-muted-foreground transition-colors hover:text-foreground"
+              >
+                Reuniones
+              </Link>
             </nav>
           </SheetContent>
         </Sheet>
@@ -135,6 +148,24 @@ const HomeLayout: React.FC<Props> = ({ center = true }) => {
           </LayoutData>
         </Suspense>
       </main>
+
+      <div className="fixed bottom-4 right-4">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <a
+              href="https://api.whatsapp.com/send?phone=59169302080&text=%C2%A1Hola%21+%C2%BFC%C3%B3mo+podemos+ayudarte%3F"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Icons.whatsapp className="size-14" />
+            </a>
+          </TooltipTrigger>
+
+          <TooltipContent side="left">
+            Necesitas ayuda? Contactanos por WhatsApp
+          </TooltipContent>
+        </Tooltip>
+      </div>
     </div>
   );
 };

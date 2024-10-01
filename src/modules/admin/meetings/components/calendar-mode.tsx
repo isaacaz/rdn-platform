@@ -17,7 +17,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Edit, Ellipsis, PlusCircle, X } from "lucide-react";
+import { Edit, Ellipsis, Notebook, PlusCircle, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { variantStatus } from "../data/variant-status";
 import { Link } from "react-router-dom";
@@ -25,6 +25,11 @@ import { useMeetingUpdate } from "../hooks/use-meeting-mutations";
 import { CellStatus } from "./table/cell-status";
 import { links } from "../data/data";
 import { ExportOptions } from "./table/data-table-toolbar-options";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 const locales = {
   es: es,
@@ -54,58 +59,22 @@ const EventAgenda = ({ event }: { event: EventCalendar }) => {
   return (
     <span className="flex flex-wrap items-center gap-2">
       <p>{event.title}</p>
-
       {/* @ts-ignore */}
       <Badge variant={variantStatus[event.extentedProps.estado || "Pendiente"]}>
         {event.extentedProps.estado}
       </Badge>
 
-      <CellStatus
-        //@ts-ignore
-        row={{
-          original: event.extentedProps,
-        }}
-      />
+      {!!event.extentedProps.notas && (
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant={"outline"}>
+              <Notebook /> Notas
+            </Button>
+          </PopoverTrigger>
 
-      {/* <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="icon" className="size-5">
-            <Ellipsis />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-56">
-          <DropdownMenuLabel>Opciones</DropdownMenuLabel>
-          <DropdownMenuLabel className="text-xs font-normal">
-            Puedes editar o cancelar la reunión mientras este pendiente de
-            aprobación.
-          </DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            {isEditable && (
-              <Link to={`/reuniones/edit/${event.extentedProps.id}`}>
-                <DropdownMenuItem>
-                  <Edit className="mr-2 h-4 w-4" />
-                  <span>Editar</span>
-                </DropdownMenuItem>
-              </Link>
-            )}
-
-            {isEditable && (
-              <DropdownMenuItem
-                onClick={() => {
-                  updateMeetingMutation.mutate({
-                    id: event.extentedProps.id,
-                    estado: "Cancelada",
-                  });
-                }}
-              >
-                <X className="mr-2 h-4 w-4" />
-                <span>Cancelar</span>
-              </DropdownMenuItem>
-            )}
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
-      </DropdownMenu> */}
+          <PopoverContent>{event.extentedProps.notas}</PopoverContent>
+        </Popover>
+      )}
     </span>
   );
 };
@@ -136,12 +105,12 @@ const CalendarMode: React.FC<React.PropsWithChildren<Props>> = ({ data }) => {
       <div className="float-end mb-4 flex gap-4">
         <ExportOptions data={data} />
 
-        <Link to={links.create}>
+        {/* <Link to={links.create}>
           <Button size="sm" className="h-8 gap-1">
             <PlusCircle className="h-3.5 w-3.5" />
             <span className=" sm:whitespace-nowrap">Nuevo</span>
           </Button>
-        </Link>
+        </Link> */}
       </div>
 
       <ShadcnBigCalendar

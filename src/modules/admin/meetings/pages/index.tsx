@@ -20,7 +20,8 @@ const breadcrumbItems = [
 export default function MeetingsPage() {
   const meetingsQuery = useMeetings();
 
-  const data = meetingsQuery.data || [];
+  const data =
+    meetingsQuery.data?.filter((x) => x.estado !== "Eliminada") || [];
   const isLoading = meetingsQuery.isLoading;
 
   if (isLoading) return <Loader />;

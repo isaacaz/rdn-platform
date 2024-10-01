@@ -11,7 +11,13 @@ import { useMemo, useState } from "react";
 import { Meeting } from "@/modules/meetings/data/schema";
 import { DateRange } from "react-day-picker";
 import toast from "react-hot-toast";
-import { endOfDay, format, startOfDay } from "date-fns";
+import {
+  endOfDay,
+  endOfMonth,
+  format,
+  startOfDay,
+  startOfMonth,
+} from "date-fns";
 import { Link } from "react-router-dom";
 import { CAN } from "@/lib/can";
 import { links } from "../../data/data";
@@ -39,14 +45,14 @@ export function DataTableToolbarOptions<TData>({
       {/*
        */}
 
-      <Link to={links.create}>
+      {/* <Link to={links.create}>
         <Button size="sm" className="h-8 gap-1">
           <PlusCircle className="h-3.5 w-3.5" />
           <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
             Nuevo
           </span>
         </Button>
-      </Link>
+      </Link> */}
     </>
   );
 }
@@ -58,8 +64,8 @@ type ExportOptionsProps = {
 export const ExportOptions: React.FC<ExportOptionsProps> = ({ data }) => {
   const [open, setOpen] = useState(false);
   const [selectedDate, setselectedDate] = useState<DateRange>({
-    from: startOfDay(new Date()),
-    to: endOfDay(new Date()),
+    from: startOfMonth(new Date(2024, 9)),
+    to: endOfMonth(new Date(2024, 9)),
   });
 
   const parsedData = useMemo(() => {
@@ -78,10 +84,10 @@ export const ExportOptions: React.FC<ExportOptionsProps> = ({ data }) => {
         return {
           "Empresa Obj.": values.empresaObjetivo,
           "Empresa Sol.": values.empresaSolicitante,
-          Fecha: format(values.fecha, "PPP h", {
+          Fecha: format(values.fecha, "PPP hh:mm a", {
             locale: es,
           }),
-          "Estado de Registro": values.estado,
+          "Estado de Reunión": values.estado,
         };
       });
   }, [selectedDate]);
@@ -161,8 +167,8 @@ export const ExportOptions: React.FC<ExportOptionsProps> = ({ data }) => {
             onUpdate={(values) => {
               setselectedDate(values.range);
             }}
-            // initialDateFrom={field.value.start}
-            //  initialDateTo={field.value.end}
+            initialDateFrom={selectedDate.from}
+            initialDateTo={selectedDate.to}
             align="center"
             locale="es-Es"
             showCompare={false}

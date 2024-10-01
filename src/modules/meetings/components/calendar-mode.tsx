@@ -17,7 +17,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Edit, Ellipsis, MessageCircle, PlusCircle, X } from "lucide-react";
+import {
+  Edit,
+  Ellipsis,
+  MessageCircle,
+  Notebook,
+  PlusCircle,
+  X,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { variantStatus } from "../data/variant-status";
 import { Link } from "react-router-dom";
@@ -33,6 +40,11 @@ import {
 import { confirm } from "@/modules/shared/components/confirm";
 import { CellStatus } from "./table/cell-status";
 import { ExportOptions } from "./table/data-table-toolbar-options";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 const locales = {
   es: es,
@@ -82,61 +94,80 @@ const EventAgenda = ({ event }: { event: EventCalendar }) => {
           </Tooltip>
         )}
 
-      {event.extentedProps.idEmpresaObjetivo === currentInscription?.id && (
-        <CellStatus
-          //@ts-ignore
-          row={{
-            original: event.extentedProps,
-          }}
-        />
+      {event.extentedProps.estado !== "Aceptada" &&
+        event.extentedProps.idEmpresaObjetivo === currentInscription?.id && (
+          <CellStatus
+            //@ts-ignore
+            row={{
+              original: event.extentedProps,
+            }}
+          />
+        )}
+
+      {!!event.extentedProps.notas && (
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant={"outline"} size="sm">
+              <Notebook className="size-4 mr-2" /> Notas
+            </Button>
+          </PopoverTrigger>
+
+          <PopoverContent className="text-sm">
+            {event.extentedProps.notas}
+          </PopoverContent>
+        </Popover>
       )}
 
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="icon" className="size-5">
-            <Ellipsis />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-56">
-          <DropdownMenuLabel>Opciones</DropdownMenuLabel>
-          <DropdownMenuLabel className="text-xs font-normal">
-            Puedes editar o cancelar la reunión mientras este pendiente de
-            aprobación.
-          </DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            {isEditable && (
-              <Link to={`/reuniones/edit/${event.extentedProps.id}`}>
-                <DropdownMenuItem>
-                  <Edit className="mr-2 h-4 w-4" />
-                  <span>Editar</span>
-                </DropdownMenuItem>
-              </Link>
-            )}
+      {event.extentedProps.estado !== "Aceptada" &&
+        currentInscription?.id === event.extentedProps.idEmpresaSolicitante && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="icon" className="size-5">
+                <Ellipsis />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-56">
+              <DropdownMenuLabel>Opciones</DropdownMenuLabel>
+              <DropdownMenuLabel className="text-xs font-normal">
+                Puedes editar o cancelar la reunión mientras este pendiente de
+                aprobación.
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                {isEditable && (
+                  <Link to={`/reuniones/edit/${event.extentedProps.id}`}>
+                    <DropdownMenuItem>
+                      <Edit className="mr-2 h-4 w-4" />
+                      <span>Editar</span>
+                    </DropdownMenuItem>
+                  </Link>
+                )}
 
-            {isEditable && (
-              <DropdownMenuItem
-                onClick={async () => {
-                  if (
-                    await confirm({
-                      title: "Eliminar reunión",
-                      description: "¿Estás seguro de eliminar esta reunión?",
-                    })
-                  ) {
-                    updateMeetingMutation.mutate({
-                      id: event.extentedProps.id,
-                      estado: "Eliminada",
-                    });
-                  }
-                }}
-              >
-                <X className="mr-2 h-4 w-4" />
-                <span>Eliminar</span>
-              </DropdownMenuItem>
-            )}
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
+                {isEditable && (
+                  <DropdownMenuItem
+                    onClick={async () => {
+                      if (
+                        await confirm({
+                          title: "Eliminar reunión",
+                          description:
+                            "¿Estás seguro de eliminar esta reunión?",
+                        })
+                      ) {
+                        updateMeetingMutation.mutate({
+                          id: event.extentedProps.id,
+                          estado: "Eliminada",
+                        });
+                      }
+                    }}
+                  >
+                    <X className="mr-2 h-4 w-4" />
+                    <span>Eliminar</span>
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
     </span>
   );
 };

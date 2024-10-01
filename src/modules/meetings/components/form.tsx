@@ -95,10 +95,6 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({ initialData }) => {
       const date = initialData.fecha;
       const hours = date.getHours().toString().padStart(2, "0");
       const minutes = date.getMinutes().toString().padStart(2, "0");
-      console.log("🚀 ~ getInitialTime ~ hours:", {
-        hours,
-        minutes,
-      });
       return `${hours}:${minutes}`;
     }
 
@@ -109,7 +105,7 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({ initialData }) => {
       return initialData.fecha;
     }
 
-    return new Date(2024, 9, 16);
+    return new Date(2024, 9, 16, 16, 0, 0);
   };
 
   const [isOpen, setIsOpen] = useState(false);
@@ -214,8 +210,8 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({ initialData }) => {
       </div>
 
       {!!initialData?.motivo && (
-        /* @ts-ignore */
         <Badge
+          /* @ts-ignore */
           variant={variantStatus[initialData?.estado || "Pendiente"]}
           className="w-full rounded-md p-4"
         >
@@ -450,6 +446,15 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({ initialData }) => {
                       let newDate = new Date(2024, 9, 16);
                       if (e === "17") {
                         newDate = new Date(2024, 9, 17);
+                      }
+
+                      if (time) {
+                        const [hours, minutes] = time.split(":");
+
+                        newDate.setHours(
+                          Number.parseInt(hours),
+                          Number.parseInt(minutes)
+                        );
                       }
 
                       field.onChange(newDate);
